@@ -1,1 +1,483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="description" content="SOC Toolkit — Security Operations Workspace">
+  <title>SOC Toolkit | Security Operations Workspace</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #0b1120;
+      --sidebar: #101a2d;
+      --card: #121e32;
+      --border: #263751;
+      --text: #e5eaf3;
+      --muted: #91a1b9;
+      --blue: #69baff;
+      --green: #6bd6a1;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont,
+                   "Segoe UI", Arial, sans-serif;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    aside {
+      width: 255px;
+      flex-shrink: 0;
+      padding: 28px 20px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 750;
+      letter-spacing: -0.7px;
+      margin-bottom: 6px;
+    }
+
+    .logo span {
+      color: var(--blue);
+    }
+
+    .subtitle {
+      font-size: 10px;
+      color: #8192ad;
+      letter-spacing: 1.2px;
+      margin-bottom: 45px;
+    }
+
+    .nav-label {
+      color: #74849e;
+      font-size: 10px;
+      text-transform: uppercase;
+      margin: 25px 0 12px;
+      letter-spacing: 1.2px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      margin-bottom: 5px;
+      border-radius: 8px;
+      color: #b7c4d9;
+      text-decoration: none;
+      font-size: 13px;
+      transition: 0.2s;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background: #1c3150;
+      color: var(--blue);
+    }
+
+    .nav-icon {
+      width: 20px;
+      text-align: center;
+      font-size: 17px;
+    }
+
+    main {
+      flex: 1;
+      min-width: 0;
+      max-width: 1600px;
+      padding: 38px 45px;
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 55px;
+    }
+
+    .breadcrumb {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status {
+      color: var(--green);
+      background: #12352c;
+      padding: 9px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      letter-spacing: 0.3px;
+    }
+
+    .hero {
+      margin-bottom: 45px;
+    }
+
+    .eyebrow {
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 4vw, 39px);
+      margin: 0 0 15px;
+      letter-spacing: -1.5px;
+      line-height: 1.2;
+    }
+
+    .description {
+      color: var(--muted);
+      line-height: 1.8;
+      max-width: 680px;
+      font-size: 14px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .section-heading h2 {
+      font-size: 17px;
+      margin: 0;
+    }
+
+    .section-heading span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .modules {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 275px;
+      padding: 25px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      transition: 0.25s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #398bd2;
+      background: #16253c;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1c3150;
+      color: var(--blue);
+      border-radius: 11px;
+      font-size: 23px;
+    }
+
+    .tag {
+      color: #83bfff;
+      background: #172e49;
+      border: 1px solid #284568;
+      padding: 5px 9px;
+      border-radius: 5px;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      margin: 0 0 12px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+      margin: 0;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 24px;
+    }
+
+    .card-footer a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .card-footer a:hover {
+      color: white;
+    }
+
+    .info-panel {
+      margin-top: 35px;
+      padding: 22px 25px;
+      background: #101a2d;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+
+    .info-panel h3 {
+      font-size: 14px;
+      margin: 0 0 10px;
+    }
+
+    .info-panel p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+      margin: 0;
+    }
+
+    .footer {
+      margin-top: 55px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: #687b96;
+      font-size: 11px;
+    }
+
+    @media (max-width: 750px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      aside {
+        width: 100%;
+        padding: 22px;
+      }
+
+      .subtitle {
+        margin-bottom: 20px;
+      }
+
+      main {
+        padding: 25px 20px;
+      }
+
+      .topline {
+        margin-bottom: 35px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+
+    <aside>
+      <div class="logo">◈ SOC <span>Toolkit</span></div>
+      <div class="subtitle">SECURITY OPERATIONS WORKSPACE</div>
+
+      <div class="nav-label">Workspace</div>
+
+      <a class="nav-item active" href="./">
+        <span class="nav-icon">⌂</span>
+        Dashboard
+      </a>
+
+      <div class="nav-label">Detection & Response</div>
+
+      <a class="nav-item" href="sigma-builder/">
+        <span class="nav-icon">⌘</span>
+        Sigma Rule Builder
+      </a>
+
+      <a class="nav-item" href="incident-report/">
+        <span class="nav-icon">▤</span>
+        Incident Reports
+      </a>
+
+      <a class="nav-item" href="threat-hunting/">
+        <span class="nav-icon">⌖</span>
+        Threat Hunting
+      </a>
+
+      <div class="nav-label">Resources</div>
+
+      <a class="nav-item" href="https://attack.mitre.org/"
+         target="_blank" rel="noopener noreferrer">
+        <span class="nav-icon">◈</span>
+        MITRE ATT&CK ↗
+      </a>
+
+      <a class="nav-item" href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+         target="_blank" rel="noopener noreferrer">
+        <span class="nav-icon">◉</span>
+        CISA KEV ↗
+      </a>
+    </aside>
+
+    <main>
+
+      <div class="topline">
+        <div class="breadcrumb">
+          Security Operations / Workspace
+        </div>
+
+        <div class="status">
+          ● WORKSPACE READY
+        </div>
+      </div>
+
+      <section class="hero">
+        <div class="eyebrow">Security Operations Center</div>
+
+        <h1>Security Operations Workspace</h1>
+
+        <p class="description">
+          A centralized workspace for SOC analysts.
+          Detection engineering, incident investigation
+          and threat intelligence tools in one place.
+          <br>
+          Your everyday toolkit for security operations.
+        </p>
+      </section>
+
+      <div class="section-heading">
+        <h2>Available tools</h2>
+        <span>03 MODULES</span>
+      </div>
+
+      <section class="modules">
+
+        <article class="card">
+          <div class="card-top">
+            <div class="card-icon">⌘</div>
+            <div class="tag">Detection</div>
+          </div>
+
+          <h3>Sigma Rule Builder</h3>
+
+          <p>
+            Create and validate Sigma detection rules.
+            Configure event sources, detection conditions,
+            logical operators and export YAML files.
+          </p>
+
+          <div class="card-footer">
+            <a href="sigma-builder/">
+              Open tool <span>→</span>
+            </a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <div class="card-icon">▤</div>
+            <div class="tag">Response</div>
+          </div>
+
+          <h3>Incident Report Generator</h3>
+
+          <p>
+            Document security incidents, collect IOCs,
+            build event timelines, describe investigation
+            findings and generate professional reports.
+          </p>
+
+          <div class="card-footer">
+            <a href="incident-report/">
+              Open tool <span>→</span>
+            </a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <div class="card-icon">⌖</div>
+            <div class="tag">Threat Intelligence</div>
+          </div>
+
+          <h3>Threat Hunting</h3>
+
+          <p>
+            Explore threat intelligence sources, search
+            indicators of compromise, investigate CVEs,
+            explore MITRE ATT&CK and manage hunting queries.
+          </p>
+
+          <div class="card-footer">
+            <a href="threat-hunting/">
+              Open tool <span>→</span>
+            </a>
+          </div>
+        </article>
+
+      </section>
+
+      <section class="info-panel">
+        <h3>About SOC Toolkit</h3>
+
+        <p>
+          SOC Toolkit is a collection of practical tools
+          designed to support security operations,
+          detection engineering and incident response.
+          The workspace is continuously evolving.
+        </p>
+      </section>
+
+      <footer class="footer">
+        <span>SOC Toolkit · Security Operations Workspace</span>
+        <span>Internal security tooling · v1.0</span>
+      </footer>
+
+    </main>
+  </div>
+</body>
+</html>
 
