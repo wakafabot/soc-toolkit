@@ -6,11 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Threat Hunting | SOC Toolkit</title>
 <style>
-:root{
- --bg:#0b1120;--side:#101a2d;--panel:#121e32;--border:#263751;
- --text:#e5eaf3;--muted:#91a1b9;--blue:#69baff;--green:#6bd6a1;
- --red:#ff8585;--yellow:#f4c66b;
-}
+:root{--bg:#0b1120;--side:#101a2d;--panel:#121e32;--border:#263751;--text:#e5eaf3;--muted:#91a1b9;--blue:#69baff;--green:#6bd6a1;--red:#ff8585;--yellow:#f4c66b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,"Segoe UI",Arial,sans-serif}
 .layout{display:flex;min-height:100vh}
@@ -64,8 +60,7 @@ pre{margin:10px 0;background:#08111f;border:1px solid var(--border);border-radiu
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:11px}
 th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border);vertical-align:top}
-th{color:var(--muted);font-weight:500}
-td{color:#d5deeb}
+th{color:var(--muted);font-weight:500}td{color:#d5deeb}
 .checkline{display:flex;align-items:flex-start;gap:9px;margin:13px 0;color:#aebdd2;font-size:11px;line-height:1.6}
 .checkline input{width:auto;margin-top:2px}
 .notice{background:#2b2416;border:1px solid #5b4926;color:#f0d99d;padding:12px;border-radius:7px;font-size:11px;line-height:1.6;margin:12px 0}
@@ -94,7 +89,6 @@ td{color:#d5deeb}
  <a class="nav" href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&CK ↗</a>
  <a class="nav" href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA KEV ↗</a>
 </aside>
-
 <main>
 <div class="top">
  <div class="crumb">SOC Toolkit / Обнаружение угроз / Threat Hunting</div>
@@ -102,14 +96,12 @@ td{color:#d5deeb}
 </div>
 <h1>Threat Hunting</h1>
 <p class="desc">Единое пространство для поиска IOC в собственной базе и публичных Threat Intelligence источниках.</p>
-
 <div class="stats">
  <div class="stat"><strong id="iocCount">0</strong><span>IOC в локальной базе</span></div>
  <div class="stat"><strong id="queryCount">0</strong><span>Hunting-запросов</span></div>
  <div class="stat"><strong id="techCount">0</strong><span>Техник MITRE</span></div>
  <div class="stat"><strong>2</strong><span>Публичных API</span></div>
 </div>
-
 <div class="tabs">
  <button class="tab active" data-tab="ioc">IOC Investigation</button>
  <button class="tab" data-tab="database">Локальная база</button>
@@ -121,25 +113,16 @@ td{color:#d5deeb}
 <section class="view active" id="ioc">
  <div class="panel">
   <h2>Единый поиск IOC</h2>
-  <div class="field">
-   <label>IP / Domain / URL / MD5 / SHA1 / SHA256</label>
-   <input id="iocSearch" placeholder="Введите индикатор для исследования">
-  </div>
+  <div class="field"><label>IP / Domain / URL / MD5 / SHA1 / SHA256</label><input id="iocSearch" placeholder="Введите индикатор для исследования"></div>
   <div class="grid2">
-   <div class="field">
-    <label>Тип индикатора</label>
+   <div class="field"><label>Тип индикатора</label>
     <select id="iocType">
-     <option value="auto">Автоопределение</option>
-     <option value="IP">IPv4</option>
-     <option value="Domain">Domain</option>
-     <option value="URL">URL</option>
-     <option value="MD5">MD5</option>
-     <option value="SHA1">SHA1</option>
-     <option value="SHA256">SHA256</option>
+     <option value="auto">Автоопределение</option><option value="IP">IPv4</option>
+     <option value="Domain">Domain</option><option value="URL">URL</option>
+     <option value="MD5">MD5</option><option value="SHA1">SHA1</option><option value="SHA256">SHA256</option>
     </select>
    </div>
-   <div class="field">
-    <label>Режим поиска</label>
+   <div class="field"><label>Режим поиска</label>
     <select id="lookupMode">
      <option value="all">Локальная база + публичные API</option>
      <option value="local">Только локальная база</option>
@@ -147,97 +130,47 @@ td{color:#d5deeb}
     </select>
    </div>
   </div>
-  <label class="checkline">
-   <input type="checkbox" id="consent">
-   <span>Разрешаю отправить IOC во внешние публичные сервисы. Понимаю, что провайдеры могут сохранять запросы.</span>
-  </label>
-  <div class="notice">
-   Не отправляйте во внешние сервисы внутренние IP, закрытые домены, имена корпоративных хостов, приватные URL и ещё не опубликованные индикаторы.
-  </div>
-  <div class="actions">
-   <button class="primary" id="searchIoc">Исследовать IOC</button>
-   <button id="clearIoc">Очистить</button>
-  </div>
+  <label class="checkline"><input type="checkbox" id="consent"><span>Разрешаю отправить IOC во внешние публичные сервисы. Понимаю, что провайдеры могут сохранять запросы.</span></label>
+  <div class="notice">Не отправляйте во внешние сервисы внутренние IP, закрытые домены, имена корпоративных хостов, приватные URL и ещё не опубликованные индикаторы.</div>
+  <div class="actions"><button class="primary" id="searchIoc">Исследовать IOC</button><button id="clearIoc">Очистить</button></div>
   <div class="hint">Локальный поиск выполняется независимо от внешних API. Отсутствие совпадений в источнике не означает, что индикатор безопасен.</div>
  </div>
-
- <div class="panel">
-  <h2>Результаты исследования</h2>
-  <div id="iocResults" class="empty">Введите IOC и запустите исследование.</div>
- </div>
- <div class="panel">
-  <h2>Внешние источники для ручной проверки</h2>
-  <div id="externalResults" class="empty">Ссылки появятся после определения типа IOC.</div>
- </div>
+ <div class="panel"><h2>Результаты исследования</h2><div id="iocResults" class="empty">Введите IOC и запустите исследование.</div></div>
+ <div class="panel"><h2>Внешние источники для ручной проверки</h2><div id="externalResults" class="empty">Ссылки появятся после определения типа IOC.</div></div>
 </section>
 
 <section class="view" id="database">
  <div class="panel">
   <h2>Добавить IOC в локальную базу</h2>
   <div class="grid2">
-   <div class="field">
-    <label>Тип индикатора</label>
-    <select id="dbType">
-     <option>IP</option><option>Domain</option><option>URL</option>
-     <option>MD5</option><option>SHA1</option><option>SHA256</option><option>Email</option>
-    </select>
-   </div>
-   <div class="field">
-    <label>Источник</label>
-    <input id="dbSource" placeholder="Manual / VirusTotal / ThreatFox">
-   </div>
+   <div class="field"><label>Тип индикатора</label><select id="dbType"><option>IP</option><option>Domain</option><option>URL</option><option>MD5</option><option>SHA1</option><option>SHA256</option><option>Email</option></select></div>
+   <div class="field"><label>Источник</label><input id="dbSource" placeholder="Manual / VirusTotal / ThreatFox"></div>
   </div>
-  <div class="field">
-   <label>Значение IOC</label>
-   <input id="dbValue" placeholder="192.0.2.10">
-  </div>
+  <div class="field"><label>Значение IOC</label><input id="dbValue" placeholder="192.0.2.10"></div>
   <div class="grid2">
-   <div class="field">
-    <label>Категория / тег</label>
-    <input id="dbCategory" placeholder="C2, Malware, Phishing">
-   </div>
-   <div class="field">
-    <label>Уровень уверенности</label>
-    <select id="dbConfidence">
-     <option>Unknown</option><option>Low</option><option>Medium</option><option>High</option>
-    </select>
-   </div>
+   <div class="field"><label>Категория / тег</label><input id="dbCategory" placeholder="C2, Malware, Phishing"></div>
+   <div class="field"><label>Уровень уверенности</label><select id="dbConfidence"><option>Unknown</option><option>Low</option><option>Medium</option><option>High</option></select></div>
   </div>
-  <div class="field">
-   <label>Комментарий</label>
-   <textarea id="dbComment" placeholder="Описание, контекст, ссылка на источник, номер инцидента..."></textarea>
-  </div>
-  <div class="actions">
-   <button class="primary" id="addDb">+ Добавить IOC</button>
-  </div>
+  <div class="field"><label>Комментарий</label><textarea id="dbComment" placeholder="Описание, контекст, ссылка на источник, номер инцидента..."></textarea></div>
+  <button class="primary" id="addDb">+ Добавить IOC</button>
  </div>
-
  <div class="panel">
   <h2>Импорт и экспорт</h2>
   <div class="actions">
-   <button id="exportJson">Экспорт JSON</button>
-   <button id="exportCsv">Экспорт CSV</button>
-   <button id="importJson">Импорт JSON</button>
-   <button id="importCsv">Импорт CSV</button>
+   <button id="exportJson">Экспорт JSON</button><button id="exportCsv">Экспорт CSV</button>
+   <button id="importJson">Импорт JSON</button><button id="importCsv">Импорт CSV</button>
    <input type="file" id="importFile" accept=".json,.csv,text/csv,application/json" hidden>
   </div>
-  <div class="hint">CSV поддерживает заголовки: value, type, source, category, confidence, comment. Также распознаются русские названия столбцов.</div>
+  <div class="hint">CSV поддерживает заголовки value, type, source, category, confidence, comment, а также русские названия столбцов.</div>
  </div>
-
  <div class="panel">
   <h2>Моя база IOC</h2>
   <div class="toolbar">
    <input id="dbSearch" placeholder="Поиск по IOC, категории, источнику, комментарию...">
-   <select id="dbFilter" style="max-width:170px">
-    <option value="all">Все типы</option>
-    <option>IP</option><option>Domain</option><option>URL</option>
-    <option>MD5</option><option>SHA1</option><option>SHA256</option><option>Email</option>
-   </select>
+   <select id="dbFilter" style="max-width:170px"><option value="all">Все типы</option><option>IP</option><option>Domain</option><option>URL</option><option>MD5</option><option>SHA1</option><option>SHA256</option><option>Email</option></select>
   </div>
   <div id="dbResults"></div>
-  <div class="actions" style="margin-top:12px">
-   <button class="danger" id="clearDb">Очистить локальную базу</button>
-  </div>
+  <button class="danger" id="clearDb">Очистить локальную базу</button>
  </div>
 </section>
 
@@ -245,13 +178,8 @@ td{color:#d5deeb}
  <div class="panel">
   <h2>Библиотека Hunting Queries</h2>
   <div class="grid2">
-   <div class="field"><label>Поиск по названию или описанию</label><input id="querySearch" placeholder="PowerShell, encoded, login..."></div>
-   <div class="field"><label>Платформа</label>
-    <select id="queryPlatform">
-     <option value="all">Все платформы</option>
-     <option>Windows</option><option>Sysmon</option><option>PowerShell</option><option>Linux</option>
-    </select>
-   </div>
+   <div class="field"><label>Поиск</label><input id="querySearch" placeholder="PowerShell, encoded, login..."></div>
+   <div class="field"><label>Платформа</label><select id="queryPlatform"><option value="all">Все платформы</option><option>Windows</option><option>Sysmon</option><option>PowerShell</option><option>Linux</option></select></div>
   </div>
   <div id="queryResults"></div>
  </div>
@@ -261,15 +189,7 @@ td{color:#d5deeb}
  <div class="panel">
   <h2>MITRE ATT&CK Explorer</h2>
   <div class="field"><label>Поиск по ID, названию или тактике</label><input id="mitreSearch" placeholder="T1059, PowerShell, Execution..."></div>
-  <div class="field"><label>Тактика</label>
-   <select id="mitreTactic">
-    <option value="all">Все тактики</option>
-    <option>Execution</option><option>Persistence</option><option>Privilege Escalation</option>
-    <option>Defense Evasion</option><option>Credential Access</option>
-    <option>Discovery</option><option>Command and Control</option>
-    <option>Exfiltration</option><option>Initial Access</option>
-   </select>
-  </div>
+  <div class="field"><label>Тактика</label><select id="mitreTactic"><option value="all">Все тактики</option><option>Execution</option><option>Persistence</option><option>Privilege Escalation</option><option>Defense Evasion</option><option>Credential Access</option><option>Discovery</option><option>Command and Control</option><option>Exfiltration</option><option>Initial Access</option></select></div>
   <div id="mitreResults"></div>
  </div>
 </section>
@@ -282,8 +202,7 @@ td{color:#d5deeb}
   <div class="hint">Проверяйте условия использования, лимиты API и допустимость передачи индикаторов.</div>
  </div>
 </section>
-
-<div class="footer">SOC Toolkit · Threat Hunting v1.3 · Local IOC Database + Public API</div>
+<div class="footer">SOC Toolkit · Threat Hunting v1.4 · Local IOC Database + Public API</div>
 </main>
 </div>
 
@@ -293,61 +212,59 @@ const DB_KEY='socToolkitIocDatabase_v2';
 const CONFIG={timeout:12000,workerUrl:''};
 
 const demoIocs=[
- {value:'192.0.2.10',type:'IP',category:'Test',source:'SOC Toolkit Demo',confidence:'Unknown',comment:'Документационный тестовый IP-адрес. Не является реальным C2.'},
- {value:'198.51.100.20',type:'IP',category:'Test',source:'SOC Toolkit Demo',confidence:'Unknown',comment:'Документационный тестовый IP-адрес.'},
- {value:'203.0.113.15',type:'IP',category:'Test',source:'SOC Toolkit Demo',confidence:'Unknown',comment:'Документационный тестовый IP-адрес.'},
- {value:'example.test',type:'Domain',category:'Test',source:'SOC Toolkit Demo',confidence:'Unknown',comment:'Тестовый домен.'},
- {value:'malware.example.test',type:'Domain',category:'Test',source:'SOC Toolkit Demo',confidence:'Unknown',comment:'Тестовый домен.'},
- {value:'https://example.test/download',type:'URL',category:'Test',source:'SOC Toolkit Demo',confidence:'Unknown',comment:'Тестовый URL.'},
- {value:'0000000000000000000000000000000000000000000000000000000000000000',type:'SHA256',category:'Test',source:'SOC Toolkit Demo',confidence:'Unknown',comment:'Нулевой SHA256 для проверки интерфейса.'},
- {value:'00000000000000000000000000000000',type:'MD5',category:'Test',source:'SOC Toolkit Demo',confidence:'Unknown',comment:'Нулевой MD5 для проверки интерфейса.'}
+{value:'192.0.2.10',type:'IP',category:'Test',source:'SOC Toolkit Demo',confidence:'Unknown',comment:'Документационный тестовый IP-адрес. Не является реальным C2.'},
+{value:'198.51.100.20',type:'IP',category:'Test',source:'SOC Toolkit Demo',confidence:'Unknown',comment:'Документационный тестовый IP-адрес.'},
+{value:'203.0.113.15',type:'IP',category:'Test',source:'SOC Toolkit Demo',confidence:'Unknown',comment:'Документационный тестовый IP-адрес.'},
+{value:'example.test',type:'Domain',category:'Test',source:'SOC Toolkit Demo',confidence:'Unknown',comment:'Тестовый домен.'},
+{value:'malware.example.test',type:'Domain',category:'Test',source:'SOC Toolkit Demo',confidence:'Unknown',comment:'Тестовый домен.'},
+{value:'https://example.test/download',type:'URL',category:'Test',source:'SOC Toolkit Demo',confidence:'Unknown',comment:'Тестовый URL.'},
+{value:'0000000000000000000000000000000000000000000000000000000000000000',type:'SHA256',category:'Test',source:'SOC Toolkit Demo',confidence:'Unknown',comment:'Нулевой SHA256 для проверки интерфейса.'},
+{value:'00000000000000000000000000000000',type:'MD5',category:'Test',source:'SOC Toolkit Demo',confidence:'Unknown',comment:'Нулевой MD5 для проверки интерфейса.'}
 ];
 
 const queries=[
- {name:'PowerShell EncodedCommand',platform:'Windows',category:'Execution',description:'Поиск запуска PowerShell с параметром EncodedCommand.',query:"SELECT * FROM process_events\nWHERE process_name LIKE '%powershell%'\nAND command_line LIKE '%EncodedCommand%';",note:'Требуется адаптация под схему SIEM.'},
- {name:'PowerShell DownloadString',platform:'PowerShell',category:'Execution',description:'Поиск потенциально подозрительного использования DownloadString.',query:"SELECT * FROM powershell_events\nWHERE script_block_text LIKE '%DownloadString%';",note:'Требуется включённое PowerShell Script Block Logging.'},
- {name:'Suspicious IEX usage',platform:'PowerShell',category:'Execution',description:'Поиск использования Invoke-Expression в блоках скриптов.',query:"SELECT * FROM powershell_events\nWHERE script_block_text LIKE '%IEX%';",note:'Возможны легитимные административные сценарии.'},
- {name:'Process spawned by Office',platform:'Sysmon',category:'Execution',description:'Поиск процессов, запущенных офисными приложениями.',query:"SELECT * FROM process_events\nWHERE parent_image LIKE '%\\WINWORD.EXE'\nOR parent_image LIKE '%\\EXCEL.EXE'\nOR parent_image LIKE '%\\POWERPNT.EXE';",note:'Поля зависят от источника событий.'},
- {name:'Suspicious rundll32',platform:'Windows',category:'Defense Evasion',description:'Поиск запуска rundll32 с потенциально подозрительными аргументами.',query:"SELECT * FROM process_events\nWHERE process_name LIKE '%rundll32.exe%'\nAND command_line LIKE '%http%';",note:'Эвристика, а не подтверждение вредоносной активности.'},
- {name:'Certutil download',platform:'Windows',category:'Defense Evasion',description:'Поиск использования certutil с URL cache.',query:"SELECT * FROM process_events\nWHERE process_name LIKE '%certutil.exe%'\nAND command_line LIKE '%-urlcache%';",note:'Проверьте контекст запуска и пользователя.'},
- {name:'Multiple failed logons',platform:'Windows',category:'Credential Access',description:'Пример поиска большого числа неудачных входов.',query:"SELECT source_ip, target_user, COUNT(*) AS attempts\nFROM authentication_events\nWHERE event_id = 4625\nGROUP BY source_ip, target_user\nHAVING COUNT(*) >= 10;",note:'Порог и временное окно должны настраиваться в SIEM.'},
- {name:'New local user',platform:'Windows',category:'Persistence',description:'Поиск создания локальных учётных записей.',query:"SELECT * FROM windows_events\nWHERE event_id = 4720;",note:'Проверьте инициатора и согласованность с заявками.'},
- {name:'Linux suspicious shell',platform:'Linux',category:'Execution',description:'Пример поиска запуска shell с сетевыми утилитами.',query:"SELECT * FROM process_events\nWHERE process_name IN ('bash','sh','zsh')\nAND command_line LIKE '%curl%';",note:'Схема событий зависит от используемого агента.'}
+{name:'PowerShell EncodedCommand',platform:'Windows',category:'Execution',description:'Поиск запуска PowerShell с параметром EncodedCommand.',query:"SELECT * FROM process_events\nWHERE process_name LIKE '%powershell%'\nAND command_line LIKE '%EncodedCommand%';",note:'Требуется адаптация под схему SIEM.'},
+{name:'PowerShell DownloadString',platform:'PowerShell',category:'Execution',description:'Поиск потенциально подозрительного использования DownloadString.',query:"SELECT * FROM powershell_events\nWHERE script_block_text LIKE '%DownloadString%';",note:'Требуется включённое PowerShell Script Block Logging.'},
+{name:'Suspicious IEX usage',platform:'PowerShell',category:'Execution',description:'Поиск использования Invoke-Expression в блоках скриптов.',query:"SELECT * FROM powershell_events\nWHERE script_block_text LIKE '%IEX%';",note:'Возможны легитимные административные сценарии.'},
+{name:'Process spawned by Office',platform:'Sysmon',category:'Execution',description:'Поиск процессов, запущенных офисными приложениями.',query:"SELECT * FROM process_events\nWHERE parent_image LIKE '%\\WINWORD.EXE'\nOR parent_image LIKE '%\\EXCEL.EXE'\nOR parent_image LIKE '%\\POWERPNT.EXE';",note:'Поля зависят от источника событий.'},
+{name:'Suspicious rundll32',platform:'Windows',category:'Defense Evasion',description:'Поиск запуска rundll32 с потенциально подозрительными аргументами.',query:"SELECT * FROM process_events\nWHERE process_name LIKE '%rundll32.exe%'\nAND command_line LIKE '%http%';",note:'Эвристика, а не подтверждение вредоносной активности.'},
+{name:'Certutil download',platform:'Windows',category:'Defense Evasion',description:'Поиск использования certutil с URL cache.',query:"SELECT * FROM process_events\nWHERE process_name LIKE '%certutil.exe%'\nAND command_line LIKE '%-urlcache%';",note:'Проверьте контекст запуска и пользователя.'},
+{name:'Multiple failed logons',platform:'Windows',category:'Credential Access',description:'Пример поиска большого числа неудачных входов.',query:"SELECT source_ip, target_user, COUNT(*) AS attempts\nFROM authentication_events\nWHERE event_id = 4625\nGROUP BY source_ip, target_user\nHAVING COUNT(*) >= 10;",note:'Порог и временное окно должны настраиваться в SIEM.'},
+{name:'New local user',platform:'Windows',category:'Persistence',description:'Поиск создания локальных учётных записей.',query:"SELECT * FROM windows_events\nWHERE event_id = 4720;",note:'Проверьте инициатора и согласованность с заявками.'},
+{name:'Linux suspicious shell',platform:'Linux',category:'Execution',description:'Пример поиска запуска shell с сетевыми утилитами.',query:"SELECT * FROM process_events\nWHERE process_name IN ('bash','sh','zsh')\nAND command_line LIKE '%curl%';",note:'Схема событий зависит от используемого агента.'}
 ];
 
 const techniques=[
- {id:'T1059',name:'Command and Scripting Interpreter',tactic:'Execution',description:'Использование командных интерпретаторов и языков сценариев.',url:'https://attack.mitre.org/techniques/T1059/'},
- {id:'T1059.001',name:'PowerShell',tactic:'Execution',description:'Использование PowerShell для выполнения команд и скриптов.',url:'https://attack.mitre.org/techniques/T1059/001/'},
- {id:'T1059.003',name:'Windows Command Shell',tactic:'Execution',description:'Использование Windows command shell.',url:'https://attack.mitre.org/techniques/T1059/003/'},
- {id:'T1053',name:'Scheduled Task/Job',tactic:'Execution',description:'Использование планировщика задач и механизмов заданий.',url:'https://attack.mitre.org/techniques/T1053/'},
- {id:'T1078',name:'Valid Accounts',tactic:'Initial Access',description:'Использование действительных учётных записей.',url:'https://attack.mitre.org/techniques/T1078/'},
- {id:'T1110',name:'Brute Force',tactic:'Credential Access',description:'Попытки подбора учётных данных.',url:'https://attack.mitre.org/techniques/T1110/'},
- {id:'T1003',name:'OS Credential Dumping',tactic:'Credential Access',description:'Получение учётных данных из операционной системы.',url:'https://attack.mitre.org/techniques/T1003/'},
- {id:'T1021',name:'Remote Services',tactic:'Lateral Movement',description:'Использование удалённых сервисов для перемещения.',url:'https://attack.mitre.org/techniques/T1021/'},
- {id:'T1055',name:'Process Injection',tactic:'Defense Evasion',description:'Внедрение кода в процессы.',url:'https://attack.mitre.org/techniques/T1055/'},
- {id:'T1218',name:'System Binary Proxy Execution',tactic:'Defense Evasion',description:'Использование доверенных системных бинарных файлов для выполнения кода.',url:'https://attack.mitre.org/techniques/T1218/'},
- {id:'T1082',name:'System Information Discovery',tactic:'Discovery',description:'Сбор сведений об операционной системе.',url:'https://attack.mitre.org/techniques/T1082/'},
- {id:'T1087',name:'Account Discovery',tactic:'Discovery',description:'Поиск информации об учётных записях.',url:'https://attack.mitre.org/techniques/T1087/'},
- {id:'T1105',name:'Ingress Tool Transfer',tactic:'Command and Control',description:'Передача инструментов в целевую среду.',url:'https://attack.mitre.org/techniques/T1105/'},
- {id:'T1041',name:'Exfiltration Over C2 Channel',tactic:'Exfiltration',description:'Вывод данных через канал управления.',url:'https://attack.mitre.org/techniques/T1041/'},
- {id:'T1566',name:'Phishing',tactic:'Initial Access',description:'Фишинговые сообщения и вложения.',url:'https://attack.mitre.org/techniques/T1566/'}
+{id:'T1059',name:'Command and Scripting Interpreter',tactic:'Execution',description:'Использование командных интерпретаторов и языков сценариев.',url:'https://attack.mitre.org/techniques/T1059/'},
+{id:'T1059.001',name:'PowerShell',tactic:'Execution',description:'Использование PowerShell для выполнения команд и скриптов.',url:'https://attack.mitre.org/techniques/T1059/001/'},
+{id:'T1059.003',name:'Windows Command Shell',tactic:'Execution',description:'Использование Windows command shell.',url:'https://attack.mitre.org/techniques/T1059/003/'},
+{id:'T1053',name:'Scheduled Task/Job',tactic:'Execution',description:'Использование планировщика задач и механизмов заданий.',url:'https://attack.mitre.org/techniques/T1053/'},
+{id:'T1078',name:'Valid Accounts',tactic:'Initial Access',description:'Использование действительных учётных записей.',url:'https://attack.mitre.org/techniques/T1078/'},
+{id:'T1110',name:'Brute Force',tactic:'Credential Access',description:'Попытки подбора учётных данных.',url:'https://attack.mitre.org/techniques/T1110/'},
+{id:'T1003',name:'OS Credential Dumping',tactic:'Credential Access',description:'Получение учётных данных из операционной системы.',url:'https://attack.mitre.org/techniques/T1003/'},
+{id:'T1021',name:'Remote Services',tactic:'Lateral Movement',description:'Использование удалённых сервисов для перемещения.',url:'https://attack.mitre.org/techniques/T1021/'},
+{id:'T1055',name:'Process Injection',tactic:'Defense Evasion',description:'Внедрение кода в процессы.',url:'https://attack.mitre.org/techniques/T1055/'},
+{id:'T1218',name:'System Binary Proxy Execution',tactic:'Defense Evasion',description:'Использование доверенных системных бинарных файлов для выполнения кода.',url:'https://attack.mitre.org/techniques/T1218/'},
+{id:'T1082',name:'System Information Discovery',tactic:'Discovery',description:'Сбор сведений об операционной системе.',url:'https://attack.mitre.org/techniques/T1082/'},
+{id:'T1087',name:'Account Discovery',tactic:'Discovery',description:'Поиск информации об учётных записях.',url:'https://attack.mitre.org/techniques/T1087/'},
+{id:'T1105',name:'Ingress Tool Transfer',tactic:'Command and Control',description:'Передача инструментов в целевую среду.',url:'https://attack.mitre.org/techniques/T1105/'},
+{id:'T1041',name:'Exfiltration Over C2 Channel',tactic:'Exfiltration',description:'Вывод данных через канал управления.',url:'https://attack.mitre.org/techniques/T1041/'},
+{id:'T1566',name:'Phishing',tactic:'Initial Access',description:'Фишинговые сообщения и вложения.',url:'https://attack.mitre.org/techniques/T1566/'}
 ];
 
 const intelSources=[
- {name:'CIRCL hashlookup',type:'Public API',desc:'Поиск MD5, SHA1 и SHA256 в базе известных файлов. Совпадение не является вердиктом о вредоносности.',url:'https://hashlookup.circl.lu/',tag:'No API key'},
- {name:'Cloudflare DNS over HTTPS',type:'Public API',desc:'DNS A, AAAA, MX и PTR-запросы через DNS over HTTPS.',url:'https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/',tag:'No API key'},
- {name:'ThreatFox',type:'IOC Database',desc:'Индикаторы, связанные с malware. API требует Auth-Key.',url:'https://threatfox.abuse.ch/',tag:'Auth-Key'},
- {name:'URLhaus',type:'Malicious URLs',desc:'Информация о URL, используемых для распространения вредоносного ПО.',url:'https://urlhaus.abuse.ch/',tag:'Auth-Key'},
- {name:'MalwareBazaar',type:'Malware Samples',desc:'База вредоносных образцов и связанных метаданных.',url:'https://bazaar.abuse.ch/',tag:'Auth-Key'},
- {name:'AlienVault OTX',type:'Threat Intelligence',desc:'Threat Intelligence Pulses и связанные IOC. API использует ключ.',url:'https://otx.alienvault.com/',tag:'API key'},
- {name:'VirusTotal',type:'Reputation',desc:'Репутация IP, доменов, URL и файлов. API использует ключ и имеет ограничения.',url:'https://www.virustotal.com/',tag:'API key'},
- {name:'CISA KEV',type:'Vulnerability Intelligence',desc:'Каталог известных эксплуатируемых уязвимостей.',url:'https://www.cisa.gov/known-exploited-vulnerabilities-catalog',tag:'Public'},
- {name:'MITRE ATT&CK STIX',type:'Knowledge Base',desc:'Открытые данные о тактиках, техниках и процедурах противника.',url:'https://github.com/mitre-attack/attack-stix-data',tag:'Public'}
+{name:'CIRCL hashlookup',type:'Public API',desc:'Поиск MD5, SHA1 и SHA256 в базе известных файлов.',url:'https://hashlookup.circl.lu/',tag:'No API key'},
+{name:'Cloudflare DNS over HTTPS',type:'Public API',desc:'DNS A, AAAA, MX и PTR-запросы через DNS over HTTPS.',url:'https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/',tag:'No API key'},
+{name:'ThreatFox',type:'IOC Database',desc:'Индикаторы, связанные с malware. API требует Auth-Key.',url:'https://threatfox.abuse.ch/',tag:'Auth-Key'},
+{name:'URLhaus',type:'Malicious URLs',desc:'Информация о URL, используемых для распространения вредоносного ПО.',url:'https://urlhaus.abuse.ch/',tag:'Auth-Key'},
+{name:'MalwareBazaar',type:'Malware Samples',desc:'База вредоносных образцов и связанных метаданных.',url:'https://bazaar.abuse.ch/',tag:'Auth-Key'},
+{name:'AlienVault OTX',type:'Threat Intelligence',desc:'Threat Intelligence Pulses и связанные IOC. API использует ключ.',url:'https://otx.alienvault.com/',tag:'API key'},
+{name:'VirusTotal',type:'Reputation',desc:'Репутация IP, доменов, URL и файлов. API использует ключ и имеет ограничения.',url:'https://www.virustotal.com/',tag:'API key'},
+{name:'CISA KEV',type:'Vulnerability Intelligence',desc:'Каталог известных эксплуатируемых уязвимостей.',url:'https://www.cisa.gov/known-exploited-vulnerabilities-catalog',tag:'Public'},
+{name:'MITRE ATT&CK STIX',type:'Knowledge Base',desc:'Открытые данные о тактиках, техниках и процедурах противника.',url:'https://github.com/mitre-attack/attack-stix-data',tag:'Public'}
 ];
 
-function escapeHtml(s){
- return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function switchTab(name){
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===name));
@@ -355,35 +272,18 @@ function switchTab(name){
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 
 function getDB(){
- try{
-  const data=JSON.parse(localStorage.getItem(DB_KEY)||'[]');
-  return Array.isArray(data)?data:[];
- }catch{return []}
+ try{const data=JSON.parse(localStorage.getItem(DB_KEY)||'[]');return Array.isArray(data)?data:[]}
+ catch{return []}
 }
-function saveDB(data){
- localStorage.setItem(DB_KEY,JSON.stringify(data));
- renderDB();
- updateStats();
-}
+function saveDB(data){localStorage.setItem(DB_KEY,JSON.stringify(data));renderDB();updateStats()}
 function normalizeIOC(value){return String(value||'').trim().toLowerCase()}
-function makeID(){
- return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
-}
+function makeID(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
 function addToDB(item){
- const value=String(item.value||'').trim();
- const type=String(item.type||'').trim();
+ const value=String(item.value||'').trim(),type=String(item.type||'').trim();
  if(!value||!type)return {ok:false,message:'Не заполнены тип или значение IOC.'};
  const data=getDB();
- const duplicate=data.find(x=>normalizeIOC(x.value)===normalizeIOC(value)&&x.type===type);
- if(duplicate)return {ok:false,message:'Такой IOC уже есть в локальной базе.'};
- data.unshift({
-  id:makeID(),value,type,
-  category:item.category||'',
-  source:item.source||'Manual',
-  confidence:item.confidence||'Unknown',
-  comment:item.comment||'',
-  addedAt:new Date().toISOString()
- });
+ if(data.some(x=>normalizeIOC(x.value)===normalizeIOC(value)&&x.type===type))return {ok:false,message:'Такой IOC уже есть в локальной базе.'};
+ data.unshift({id:makeID(),value,type,category:item.category||'',source:item.source||'Manual',confidence:item.confidence||'Unknown',comment:item.comment||'',addedAt:new Date().toISOString()});
  saveDB(data);
  return {ok:true};
 }
@@ -404,21 +304,14 @@ function isIPv4(value){
 }
 function isPrivateIPv4(ip){
  const p=ip.split('.').map(Number);
- return p[0]===10||p[0]===127||
- (p[0]===172&&p[1]>=16&&p[1]<=31)||
- (p[0]===192&&p[1]===168)||
- (p[0]===169&&p[1]===254)||
- p[0]===0||p[0]>=224;
+ return p[0]===10||p[0]===127||(p[0]===172&&p[1]>=16&&p[1]<=31)||(p[0]===192&&p[1]===168)||(p[0]===169&&p[1]===254)||p[0]===0||p[0]>=224;
 }
 function validateIOC(obj){
  const v=obj.value;
  if(!v)return 'Введите IOC.';
  if(obj.type==='IP'&&!isIPv4(v))return 'Поддерживается IPv4. Проверьте формат адреса.';
  if(obj.type==='Domain'&&!/^(?=.{1,253}$)(?!-)[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,63}$/i.test(v))return 'Проверьте формат домена.';
- if(obj.type==='URL'){
-  try{const u=new URL(v);if(!['http:','https:'].includes(u.protocol))return 'Поддерживаются только HTTP и HTTPS URL.';}
-  catch{return 'Некорректный URL.'}
- }
+ if(obj.type==='URL'){try{const u=new URL(v);if(!['http:','https:'].includes(u.protocol))return 'Поддерживаются только HTTP и HTTPS URL.'}catch{return 'Некорректный URL.'}}
  if(obj.type==='MD5'&&!/^[a-f0-9]{32}$/i.test(v))return 'MD5 должен содержать 32 hex-символа.';
  if(obj.type==='SHA1'&&!/^[a-f0-9]{40}$/i.test(v))return 'SHA1 должен содержать 40 hex-символов.';
  if(obj.type==='SHA256'&&!/^[a-f0-9]{64}$/i.test(v))return 'SHA256 должен содержать 64 hex-символа.';
@@ -428,15 +321,11 @@ function validateIOC(obj){
 function makeSourceLinks(obj){
  const v=encodeURIComponent(obj.value);
  const links=[
-  {name:'VirusTotal',url:'https://www.virustotal.com/gui/search/'+v,description:'Поиск индикатора в VirusTotal'},
-  {name:'AlienVault OTX',url:'https://otx.alienvault.com/indicator/'+(obj.type==='IP'?'ip':obj.type==='Domain'?'domain':obj.type==='URL'?'url':'file')+'/'+v,description:'Проверка связанных Pulses в OTX'}
+ {name:'VirusTotal',url:'https://www.virustotal.com/gui/search/'+v,description:'Поиск индикатора в VirusTotal'},
+ {name:'AlienVault OTX',url:'https://otx.alienvault.com/indicator/'+(obj.type==='IP'?'ip':obj.type==='Domain'?'domain':obj.type==='URL'?'url':'file')+'/'+v,description:'Проверка связанных Pulses в OTX'}
  ];
- if(['IP','Domain','URL'].includes(obj.type)){
-  links.push({name:'ThreatFox',url:'https://threatfox.abuse.ch/browse.php?search=ioc%3A'+v,description:'Поиск IOC в ThreatFox'});
- }
- if(['URL','Domain'].includes(obj.type)){
-  links.push({name:'URLhaus',url:'https://urlhaus.abuse.ch/browse.php?search='+v,description:'Поиск URL и домена в URLhaus'});
- }
+ if(['IP','Domain','URL'].includes(obj.type))links.push({name:'ThreatFox',url:'https://threatfox.abuse.ch/browse.php?search=ioc%3A'+v,description:'Поиск IOC в ThreatFox'});
+ if(['URL','Domain'].includes(obj.type))links.push({name:'URLhaus',url:'https://urlhaus.abuse.ch/browse.php?search='+v,description:'Поиск URL и домена в URLhaus'});
  if(['MD5','SHA1','SHA256'].includes(obj.type)){
   links.push({name:'MalwareBazaar',url:'https://bazaar.abuse.ch/browse.php?search='+v,description:'Поиск хеша в MalwareBazaar'});
   links.push({name:'CIRCL hashlookup',url:'https://hashlookup.circl.lu/lookup/'+obj.type.toLowerCase()+'/'+v,description:'Открыть прямой hash lookup'});
@@ -444,23 +333,16 @@ function makeSourceLinks(obj){
  return links;
 }
 function renderSourceLinks(obj){
- $('externalResults').innerHTML=makeSourceLinks(obj).map(x=>`
- <div class="item"><h3>${escapeHtml(x.name)}</h3><p>${escapeHtml(x.description)}</p>
- <a href="${x.url}" target="_blank" rel="noopener noreferrer">Открыть поиск ↗</a></div>`).join('');
+ $('externalResults').innerHTML=makeSourceLinks(obj).map(x=>`<div class="item"><h3>${escapeHtml(x.name)}</h3><p>${escapeHtml(x.description)}</p><a href="${x.url}" target="_blank" rel="noopener noreferrer">Открыть поиск ↗</a></div>`).join('');
 }
 function makeResult(provider,status,summary,details='',kind='warn'){
- const div=document.createElement('div');
- div.className='result';
+ const div=document.createElement('div');div.className='result';
  const cls=kind==='ok'?'green':kind==='bad'?'red':'yellow';
- div.innerHTML=`<div class="result-title">${escapeHtml(provider)}</div>
- <div class="meta"><span class="pill ${cls}">${escapeHtml(status)}</span></div>
- <div class="muted">${escapeHtml(summary)}</div>
- ${details?'<pre>'+escapeHtml(details)+'</pre>':''}`;
+ div.innerHTML=`<div class="result-title">${escapeHtml(provider)}</div><div class="meta"><span class="pill ${cls}">${escapeHtml(status)}</span></div><div class="muted">${escapeHtml(summary)}</div>${details?'<pre>'+escapeHtml(details)+'</pre>':''}`;
  return div;
 }
 async function fetchJSON(url){
- const controller=new AbortController();
- const timer=setTimeout(()=>controller.abort(),CONFIG.timeout);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),CONFIG.timeout);
  try{
   const r=await fetch(url,{signal:controller.signal,headers:{Accept:'application/json'}});
   if(r.status===404)return {notFound:true};
@@ -474,205 +356,156 @@ async function lookupHash(obj){
  const url='https://hashlookup.circl.lu/lookup/'+obj.type.toLowerCase()+'/'+encodeURIComponent(obj.value);
  try{
   const data=await fetchJSON(url);
-  if(data.notFound)return {
-   provider:'CIRCL hashlookup',status:'NOT FOUND',
-   summary:'Хеш не найден. Это не означает, что файл безопасен.',
-   kind:'warn',data:null
-  };
-  return {
-   provider:'CIRCL hashlookup',status:'MATCH',
-   summary:'Файл найден в базе hashlookup. Совпадение не является вердиктом о вредоносности.',
-   kind:'ok',data,details:JSON.stringify(data,null,2)
-  };
+  if(data.notFound)return {provider:'CIRCL hashlookup',status:'NOT FOUND',summary:'Хеш не найден. Это не означает, что файл безопасен.',kind:'warn'};
+  return {provider:'CIRCL hashlookup',status:'MATCH',summary:'Файл найден в базе hashlookup. Совпадение не является вердиктом о вредоносности.',kind:'ok',details:JSON.stringify(data,null,2)};
  }catch(e){
-  return {
-   provider:'CIRCL hashlookup',status:'ERROR',
-   summary:e.name==='AbortError'?'Превышено время ожидания.':'Ошибка API или CORS: '+e.message,
-   kind:'bad'
-  };
+  return {provider:'CIRCL hashlookup',status:'ERROR',summary:e.name==='AbortError'?'Превышено время ожидания.':'Ошибка API или CORS: '+e.message,kind:'bad'};
  }
 }
 
-/* Cloudflare DNS */
+/* Cloudflare DNS over HTTPS: JSON format */
 async function lookupDNS(obj){
  const isIP=obj.type==='IP';
- const requests=isIP?
-  [{name:obj.value.split('.').reverse().join('.')+'.in-addr.arpa',type:'PTR'}]:
-  [{name:obj.value,type:'A'},{name:obj.value,type:'AAAA'},{name:obj.value,type:'MX'}];
+ const requests=isIP
+  ?[{name:obj.value.split('.').reverse().join('.')+'.in-addr.arpa',type:'PTR'}]
+  :[{name:obj.value,type:'A'},{name:obj.value,type:'AAAA'},{name:obj.value,type:'MX'}];
+
  try{
   const results=await Promise.all(requests.map(async q=>{
-   const url='https://cloudflare-dns.com/dns-query?name='+encodeURIComponent(q.name)+'&type='+q.type;
-   const data=await fetchJSON(url);
-   return {type:q.type,answers:(data.Answer||[]).map(x=>x.data),status:data.Status};
+   const params=new URLSearchParams({name:q.name,type:q.type});
+   const url='https://cloudflare-dns.com/dns-query?'+params.toString();
+   const controller=new AbortController();
+   const timer=setTimeout(()=>controller.abort(),CONFIG.timeout);
+
+   try{
+    const response=await fetch(url,{
+     method:'GET',
+     headers:{'Accept':'application/dns-json'},
+     signal:controller.signal
+    });
+    const body=await response.json().catch(()=>({}));
+
+    if(!response.ok){
+     throw new Error('HTTP '+response.status+(body.error?': '+body.error:''));
+    }
+
+    return {
+     type:q.type,
+     answers:(body.Answer||[]).map(x=>x.data),
+     status:body.Status,
+     error:body.error||null
+    };
+   }finally{
+    clearTimeout(timer);
+   }
   }));
+
   const all=results.flatMap(x=>x.answers);
-  if(!all.length)return {
-   provider:'Cloudflare DNS',status:'NO RECORDS',
-   summary:'DNS-записи не найдены. Это не оценка репутации.',
-   kind:'warn',details:results.map(x=>x.type+': нет записей').join('\n')
-  };
+
+  if(!all.length){
+   return {
+    provider:'Cloudflare DNS',
+    status:'NO RECORDS',
+    summary:'DNS-записи не найдены. Это не оценка репутации IOC.',
+    kind:'warn',
+    details:results.map(x=>x.type+': '+(x.error||'Записи отсутствуют')+' (DNS status: '+x.status+')').join('\n')
+   };
+  }
+
   return {
-   provider:'Cloudflare DNS',status:'RECORDS FOUND',
+   provider:'Cloudflare DNS',
+   status:'RECORDS FOUND',
    summary:'Получены DNS-записи. DNS-разрешение не является оценкой репутации.',
-   kind:'ok',details:results.map(x=>x.type+':\n'+(x.answers.join('\n')||'Нет записей')).join('\n\n')
+   kind:'ok',
+   details:results.map(x=>x.type+':\n'+(x.answers.join('\n')||'Нет записей')).join('\n\n')
   };
+
  }catch(e){
   return {
-   provider:'Cloudflare DNS',status:'ERROR',
-   summary:e.name==='AbortError'?'Превышено время ожидания.':'Ошибка DNS API или CORS: '+e.message,
+   provider:'Cloudflare DNS',
+   status:'ERROR',
+   summary:e.name==='AbortError'?'Превышено время ожидания DNS API.':'Ошибка DNS API: '+e.message,
    kind:'bad'
   };
  }
 }
 
-/* Worker adapter for future deployment */
+/* Future Worker adapter */
 async function lookupViaWorker(obj){
  if(!CONFIG.workerUrl)return null;
  try{
-  const r=await fetch(CONFIG.workerUrl+'/lookup',{
-   method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({type:obj.type,value:obj.value})
-  });
+  const r=await fetch(CONFIG.workerUrl+'/lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:obj.type,value:obj.value})});
   if(!r.ok)throw new Error('HTTP '+r.status);
   return await r.json();
  }catch(e){return {error:e.message}}
 }
 
 function localSearch(obj){
- return getDB().filter(x=>
-  normalizeIOC(x.value)===normalizeIOC(obj.value)&&
-  (!obj.type||x.type===obj.type)
- );
+ return getDB().filter(x=>normalizeIOC(x.value)===normalizeIOC(obj.value)&&(!obj.type||x.type===obj.type));
 }
 function renderLocalResult(matches){
  const box=document.createElement('div');
  if(matches.length){
   box.appendChild(makeResult('Локальная база','MATCH','Найдено совпадений: '+matches.length));
   matches.forEach(x=>{
-   const item=document.createElement('div');
-   item.className='result';
-   item.innerHTML=`
-    <div class="result-title">${escapeHtml(x.value)}</div>
-    <div class="meta">
-     <span class="pill">${escapeHtml(x.type)}</span>
-     <span class="pill">${escapeHtml(x.category||'Без категории')}</span>
-     <span class="pill">${escapeHtml(x.confidence||'Unknown')}</span>
-    </div>
-    <div class="muted">Источник: ${escapeHtml(x.source||'Unknown')}</div>
-    <div class="muted">${escapeHtml(x.comment||'')}</div>`;
+   const item=document.createElement('div');item.className='result';
+   item.innerHTML=`<div class="result-title">${escapeHtml(x.value)}</div><div class="meta"><span class="pill">${escapeHtml(x.type)}</span><span class="pill">${escapeHtml(x.category||'Без категории')}</span><span class="pill">${escapeHtml(x.confidence||'Unknown')}</span></div><div class="muted">Источник: ${escapeHtml(x.source||'Unknown')}</div><div class="muted">${escapeHtml(x.comment||'')}</div>`;
    box.appendChild(item);
   });
- }else{
-  box.appendChild(makeResult('Локальная база','NO MATCH','Совпадений в собственной базе не найдено.'));
- }
+ }else box.appendChild(makeResult('Локальная база','NO MATCH','Совпадений в собственной базе не найдено.'));
  return box;
 }
 
-/* Кнопка сохранения IOC прямо в результатах */
 function createSaveButton(obj){
- const area=document.createElement('div');
- area.className='save-area';
-
- const button=document.createElement('button');
- button.className='primary';
- button.textContent='+ Сохранить в локальную базу';
-
- const note=document.createElement('div');
- note.className='save-note';
- note.textContent='Сохранение доступно независимо от результатов внешних API.';
-
- const existing=getDB().find(x=>
-  x.type===obj.type&&normalizeIOC(x.value)===normalizeIOC(obj.value)
- );
+ const area=document.createElement('div');area.className='save-area';
+ const button=document.createElement('button');button.className='primary';button.textContent='+ Сохранить в локальную базу';
+ const note=document.createElement('div');note.className='save-note';
+ const existing=getDB().find(x=>x.type===obj.type&&normalizeIOC(x.value)===normalizeIOC(obj.value));
 
  if(existing){
-  button.textContent='✓ Уже есть в локальной базе';
-  button.disabled=true;
+  button.textContent='✓ Уже есть в локальной базе';button.disabled=true;
   note.textContent='Этот индикатор уже сохранён. Источник: '+(existing.source||'Unknown');
+ }else{
+  note.textContent='Сохранение доступно независимо от результатов внешних API.';
  }
 
  button.onclick=()=>{
-  const result=addToDB({
-   value:obj.value,
-   type:obj.type,
-   source:'IOC Investigation',
-   category:'Investigated',
-   confidence:'Unknown',
-   comment:'Добавлен из результатов исследования IOC.'
-  });
-
+  const result=addToDB({value:obj.value,type:obj.type,source:'IOC Investigation',category:'Investigated',confidence:'Unknown',comment:'Добавлен из результатов исследования IOC.'});
   if(result.ok){
-   button.textContent='✓ Сохранено в локальной базе';
-   button.disabled=true;
+   button.textContent='✓ Сохранено в локальной базе';button.disabled=true;
    note.textContent='IOC успешно сохранён. Теперь он доступен при локальном поиске.';
   }else{
-   button.textContent='✓ Уже есть в локальной базе';
-   button.disabled=true;
-   note.textContent=result.message;
+   button.textContent='✓ Уже есть в локальной базе';button.disabled=true;note.textContent=result.message;
   }
  };
-
- area.appendChild(button);
- area.appendChild(note);
+ area.append(button,note);
  return area;
 }
 
 async function searchIOC(){
- const raw=$('iocSearch').value.trim();
- const output=$('iocResults');
- const mode=$('lookupMode').value;
-
+ const raw=$('iocSearch').value.trim(),output=$('iocResults'),mode=$('lookupMode').value;
  output.innerHTML='';
+ if(!raw){output.innerHTML='<div class="empty">Введите IOC.</div>';return;}
+ const obj=detectIOC(raw,$('iocType').value),error=validateIOC(obj);
+ if(error){output.appendChild(makeResult('Проверка ввода','INVALID',error,'','bad'));return;}
 
- if(!raw){
-  output.innerHTML='<div class="empty">Введите IOC.</div>';
-  return;
- }
-
- const obj=detectIOC(raw,$('iocType').value);
- const error=validateIOC(obj);
-
- if(error){
-  output.appendChild(makeResult('Проверка ввода','INVALID',error,'','bad'));
-  return;
- }
-
- const header=document.createElement('div');
- header.className='result';
- header.innerHTML=`<div class="result-title">${escapeHtml(obj.value)}</div>
- <div class="meta"><span class="pill">${escapeHtml(obj.type)}</span></div>`;
+ const header=document.createElement('div');header.className='result';
+ header.innerHTML=`<div class="result-title">${escapeHtml(obj.value)}</div><div class="meta"><span class="pill">${escapeHtml(obj.type)}</span></div>`;
  output.appendChild(header);
-
- // Кнопка отображается всегда, в том числе при NO MATCH и ошибке API.
  output.appendChild(createSaveButton(obj));
 
- if(mode!=='external'){
-  output.appendChild(renderLocalResult(localSearch(obj)));
- }
-
+ if(mode!=='external')output.appendChild(renderLocalResult(localSearch(obj)));
  if(mode==='local'){
-  $('externalResults').innerHTML='<div class="empty">Внешние источники не запрашивались.</div>';
-  return;
+  $('externalResults').innerHTML='<div class="empty">Внешние источники не запрашивались.</div>';return;
  }
-
  renderSourceLinks(obj);
 
  if(!$('consent').checked){
-  output.appendChild(makeResult(
-   'Внешняя проверка','NOT STARTED',
-   'Для отправки IOC во внешние API подтвердите согласие в форме поиска. Локальные результаты доступны без подтверждения.',
-   '','bad'
-  ));
+  output.appendChild(makeResult('Внешняя проверка','NOT STARTED','Для отправки IOC во внешние API подтвердите согласие в форме поиска. Локальные результаты доступны без подтверждения.','','bad'));
   return;
  }
-
  if(obj.type==='IP'&&isPrivateIPv4(obj.value)){
-  output.appendChild(makeResult(
-   'Внешние API','SKIPPED',
-   'Адрес относится к частному или специальному IPv4-диапазону. Не отправляем его во внешние сервисы.',
-   '','bad'
-  ));
-  return;
+  output.appendChild(makeResult('Внешние API','SKIPPED','Адрес относится к частному или специальному IPv4-диапазону. Не отправляем его во внешние сервисы.','','bad'));return;
  }
 
  const jobs=[];
@@ -680,263 +513,128 @@ async function searchIOC(){
  if(['IP','Domain'].includes(obj.type))jobs.push(lookupDNS(obj));
 
  if(!jobs.length){
-  output.appendChild(makeResult(
-   'Публичные API','NO DIRECT API',
-   'Для этого типа IOC прямой публичный API в текущей версии не подключён. Используйте внешние поисковые ссылки.'
-  ));
+  output.appendChild(makeResult('Публичные API','NO DIRECT API','Для этого типа IOC прямой публичный API в текущей версии не подключён. Используйте внешние поисковые ссылки.'));
   return;
  }
 
- const loading=document.createElement('div');
- loading.className='result';
- loading.textContent='Выполняются запросы к публичным API...';
- output.appendChild(loading);
+ const loading=document.createElement('div');loading.className='result';loading.textContent='Выполняются запросы к публичным API...';output.appendChild(loading);
+ const results=await Promise.all(jobs);loading.remove();
+ results.forEach(r=>output.appendChild(makeResult(r.provider,r.status,r.summary,r.details||'',r.kind)));
 
- const results=await Promise.all(jobs);
- loading.remove();
-
- results.forEach(r=>{
-  output.appendChild(makeResult(r.provider,r.status,r.summary,r.details||'',r.kind));
- });
-
- const foot=document.createElement('div');
- foot.className='hint';
+ const foot=document.createElement('div');foot.className='hint';
  foot.textContent='Результаты разных источников не объединяются в единый вердикт. Проверяйте контекст, дату и достоверность каждого источника.';
  output.appendChild(foot);
 }
-
 $('searchIoc').onclick=searchIOC;
 $('iocSearch').addEventListener('keydown',e=>{if(e.key==='Enter')searchIOC()});
 $('clearIoc').onclick=()=>{
- $('iocSearch').value='';
- $('iocType').value='auto';
- $('consent').checked=false;
+ $('iocSearch').value='';$('iocType').value='auto';$('consent').checked=false;
  $('iocResults').innerHTML='<div class="empty">Введите IOC и запустите исследование.</div>';
  $('externalResults').innerHTML='<div class="empty">Ссылки появятся после определения типа IOC.</div>';
 };
 
-/* Database management */
+/* Database */
 function renderDB(){
- const q=$('dbSearch').value.toLowerCase();
- const type=$('dbFilter').value;
- const all=getDB();
- const filtered=all.filter(x=>
-  (type==='all'||x.type===type)&&
-  [x.value,x.type,x.category,x.source,x.comment,x.confidence].join(' ').toLowerCase().includes(q)
- );
- if(!filtered.length){
-  $('dbResults').innerHTML='<div class="empty">В локальной базе нет подходящих индикаторов.</div>';
-  return;
- }
- $('dbResults').innerHTML=`<div class="table-wrap"><table>
- <thead><tr><th>Тип</th><th>Значение</th><th>Категория</th><th>Источник</th><th>Уверенность</th><th>Комментарий</th><th>Действие</th></tr></thead>
- <tbody>${filtered.map(x=>`
- <tr>
-  <td>${escapeHtml(x.type)}</td>
-  <td>${escapeHtml(x.value)}</td>
-  <td>${escapeHtml(x.category||'—')}</td>
-  <td>${escapeHtml(x.source||'—')}</td>
-  <td>${escapeHtml(x.confidence||'Unknown')}</td>
-  <td>${escapeHtml(x.comment||'—')}</td>
-  <td><button class="danger" data-delete="${escapeHtml(x.id)}">Удалить</button></td>
- </tr>`).join('')}</tbody></table></div>`;
-
- $('dbResults').querySelectorAll('[data-delete]').forEach(button=>{
-  button.onclick=()=>deleteIOC(button.dataset.delete);
- });
+ const q=$('dbSearch').value.toLowerCase(),type=$('dbFilter').value,all=getDB();
+ const filtered=all.filter(x=>(type==='all'||x.type===type)&&[x.value,x.type,x.category,x.source,x.comment,x.confidence].join(' ').toLowerCase().includes(q));
+ if(!filtered.length){$('dbResults').innerHTML='<div class="empty">В локальной базе нет подходящих индикаторов.</div>';return;}
+ $('dbResults').innerHTML=`<div class="table-wrap"><table><thead><tr><th>Тип</th><th>Значение</th><th>Категория</th><th>Источник</th><th>Уверенность</th><th>Комментарий</th><th>Действие</th></tr></thead><tbody>${filtered.map(x=>`<tr><td>${escapeHtml(x.type)}</td><td>${escapeHtml(x.value)}</td><td>${escapeHtml(x.category||'—')}</td><td>${escapeHtml(x.source||'—')}</td><td>${escapeHtml(x.confidence||'Unknown')}</td><td>${escapeHtml(x.comment||'—')}</td><td><button class="danger" data-delete="${escapeHtml(x.id)}">Удалить</button></td></tr>`).join('')}</tbody></table></div>`;
+ $('dbResults').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteIOC(b.dataset.delete));
 }
-function deleteIOC(id){
- if(!confirm('Удалить IOC из локальной базы?'))return;
- saveDB(getDB().filter(x=>x.id!==id));
-}
-$('dbSearch').oninput=renderDB;
-$('dbFilter').onchange=renderDB;
-
+function deleteIOC(id){if(!confirm('Удалить IOC из локальной базы?'))return;saveDB(getDB().filter(x=>x.id!==id))}
+$('dbSearch').oninput=renderDB;$('dbFilter').onchange=renderDB;
 $('addDb').onclick=()=>{
- const item={
-  type:$('dbType').value,
-  value:$('dbValue').value.trim(),
-  source:$('dbSource').value.trim()||'Manual',
-  category:$('dbCategory').value.trim(),
-  confidence:$('dbConfidence').value,
-  comment:$('dbComment').value.trim()
- };
- const result=addToDB(item);
+ const result=addToDB({type:$('dbType').value,value:$('dbValue').value.trim(),source:$('dbSource').value.trim()||'Manual',category:$('dbCategory').value.trim(),confidence:$('dbConfidence').value,comment:$('dbComment').value.trim()});
  if(!result.ok){alert(result.message);return;}
- $('dbValue').value='';
- $('dbCategory').value='';
- $('dbComment').value='';
- alert('IOC добавлен в локальную базу.');
+ $('dbValue').value='';$('dbCategory').value='';$('dbComment').value='';alert('IOC добавлен в локальную базу.');
 };
 
-/* Import JSON */
+/* Import and export */
 function normalizeImported(x){
- return {
-  id:makeID(),
-  value:String(x.value??x.ioc??x.indicator??'').trim(),
-  type:String(x.type??x.ioc_type??'').trim(),
-  category:String(x.category??x.tag??''),
-  source:String(x.source??'Import'),
-  confidence:String(x.confidence??'Unknown'),
-  comment:String(x.comment??x.description??''),
-  addedAt:x.addedAt||new Date().toISOString()
- };
+ return {id:makeID(),value:String(x.value??x.ioc??x.indicator??'').trim(),type:String(x.type??x.ioc_type??'').trim(),category:String(x.category??x.tag??''),source:String(x.source??'Import'),confidence:String(x.confidence??'Unknown'),comment:String(x.comment??x.description??''),addedAt:x.addedAt||new Date().toISOString()};
 }
 function importItems(items){
- let added=0,duplicates=0,invalid=0;
- const db=getDB();
+ let added=0,duplicates=0,invalid=0;const db=getDB();
  items.forEach(raw=>{
   const x=normalizeImported(raw);
   if(!x.value||!x.type){invalid++;return;}
   if(db.some(y=>y.type===x.type&&normalizeIOC(y.value)===normalizeIOC(x.value))){duplicates++;return;}
   db.push(x);added++;
  });
- saveDB(db);
- alert('Импорт завершён.\nДобавлено: '+added+'\nДубликаты: '+duplicates+'\nПропущено: '+invalid);
+ saveDB(db);alert('Импорт завершён.\nДобавлено: '+added+'\nДубликаты: '+duplicates+'\nПропущено: '+invalid);
 }
 function parseCSV(text){
- const rows=[];
- let row=[],cell='',quoted=false;
+ const rows=[];let row=[],cell='',quoted=false;
  for(let i=0;i<text.length;i++){
   const c=text[i];
   if(c==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++;}
-  else if(c==='"'){quoted=!quoted;}
+  else if(c==='"')quoted=!quoted;
   else if(c===','&&!quoted){row.push(cell);cell='';}
   else if((c==='\n'||c==='\r')&&!quoted){
    if(c==='\r'&&text[i+1]==='\n')i++;
-   row.push(cell);cell='';
-   if(row.some(x=>x.trim()))rows.push(row);
-   row=[];
+   row.push(cell);cell='';if(row.some(x=>x.trim()))rows.push(row);row=[];
   }else cell+=c;
  }
- row.push(cell);
- if(row.some(x=>x.trim()))rows.push(row);
+ row.push(cell);if(row.some(x=>x.trim()))rows.push(row);
  if(rows.length<2)return [];
  const headers=rows.shift().map(x=>x.trim().toLowerCase());
- const aliases={
-  value:['value','ioc','indicator','значение','индикатор'],
-  type:['type','ioc_type','тип'],
-  source:['source','источник'],
-  category:['category','tag','категория','тег'],
-  confidence:['confidence','уверенность'],
-  comment:['comment','description','комментарий','описание']
- };
+ const aliases={value:['value','ioc','indicator','значение','индикатор'],type:['type','ioc_type','тип'],source:['source','источник'],category:['category','tag','категория','тег'],confidence:['confidence','уверенность'],comment:['comment','description','комментарий','описание']};
  return rows.map(row=>{
   const item={};
-  Object.keys(aliases).forEach(key=>{
-   const index=headers.findIndex(h=>aliases[key].includes(h));
-   if(index>=0)item[key]=row[index]||'';
-  });
+  Object.keys(aliases).forEach(key=>{const i=headers.findIndex(h=>aliases[key].includes(h));if(i>=0)item[key]=row[i]||''});
   return item;
  });
 }
-$('exportJson').onclick=()=>{
- const blob=new Blob([JSON.stringify(getDB(),null,2)],{type:'application/json'});
- downloadBlob(blob,'soc-toolkit-ioc-database.json');
-};
+function downloadBlob(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('exportJson').onclick=()=>downloadBlob(new Blob([JSON.stringify(getDB(),null,2)],{type:'application/json'}),'soc-toolkit-ioc-database.json');
 $('exportCsv').onclick=()=>{
  const columns=['value','type','source','category','confidence','comment','addedAt'];
  const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const csv=[columns.join(','),...getDB().map(x=>columns.map(c=>quote(x[c])).join(','))].join('\r\n');
  downloadBlob(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'soc-toolkit-ioc-database.csv');
 };
-function downloadBlob(blob,name){
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
- a.href=url;a.download=name;a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-$('importJson').onclick=()=>{
- $('importFile').accept='.json,application/json';
- $('importFile').dataset.format='json';
- $('importFile').click();
-};
-$('importCsv').onclick=()=>{
- $('importFile').accept='.csv,text/csv';
- $('importFile').dataset.format='csv';
- $('importFile').click();
-};
+$('importJson').onclick=()=>{$('importFile').accept='.json,application/json';$('importFile').dataset.format='json';$('importFile').click()};
+$('importCsv').onclick=()=>{$('importFile').accept='.csv,text/csv';$('importFile').dataset.format='csv';$('importFile').click()};
 $('importFile').onchange=async()=>{
- const file=$('importFile').files[0];
- if(!file)return;
+ const file=$('importFile').files[0];if(!file)return;
  try{
   const text=await file.text();
   if($('importFile').dataset.format==='json'){
-   const parsed=JSON.parse(text);
-   if(!Array.isArray(parsed))throw new Error('Ожидается массив объектов JSON.');
-   importItems(parsed);
+   const parsed=JSON.parse(text);if(!Array.isArray(parsed))throw new Error('Ожидается массив объектов JSON.');importItems(parsed);
   }else{
-   const parsed=parseCSV(text);
-   if(!parsed.length)throw new Error('Не удалось прочитать строки CSV. Проверьте заголовки столбцов.');
-   importItems(parsed);
+   const parsed=parseCSV(text);if(!parsed.length)throw new Error('Не удалось прочитать строки CSV. Проверьте заголовки столбцов.');importItems(parsed);
   }
  }catch(e){alert('Ошибка импорта: '+e.message)}
  $('importFile').value='';
 };
-$('clearDb').onclick=()=>{
- if(!confirm('Удалить всю локальную базу IOC? Это действие нельзя отменить.'))return;
- saveDB([]);
-};
+$('clearDb').onclick=()=>{if(confirm('Удалить всю локальную базу IOC? Это действие нельзя отменить.'))saveDB([])};
 
 /* Hunting queries */
 function renderQueries(){
- const q=$('querySearch').value.toLowerCase();
- const platform=$('queryPlatform').value;
- const results=queries.filter(x=>
-  (platform==='all'||x.platform===platform)&&
-  [x.name,x.description,x.category,x.query].join(' ').toLowerCase().includes(q)
- );
- $('queryResults').innerHTML=results.length?results.map(x=>`
- <div class="item">
-  <h3>${escapeHtml(x.name)}</h3>
-  <div class="meta"><span class="pill">${escapeHtml(x.platform)}</span><span class="pill">${escapeHtml(x.category)}</span></div>
-  <p>${escapeHtml(x.description)}</p><pre>${escapeHtml(x.query)}</pre>
-  <div class="hint">${escapeHtml(x.note)}</div>
-  <button data-copy-query="${queries.indexOf(x)}">Копировать запрос</button>
- </div>`).join(''):'<div class="empty">Запросы не найдены.</div>';
-
- $('queryResults').querySelectorAll('[data-copy-query]').forEach(b=>{
-  b.onclick=()=>copyQuery(Number(b.dataset.copyQuery));
- });
+ const q=$('querySearch').value.toLowerCase(),platform=$('queryPlatform').value;
+ const results=queries.filter(x=>(platform==='all'||x.platform===platform)&&[x.name,x.description,x.category,x.query].join(' ').toLowerCase().includes(q));
+ $('queryResults').innerHTML=results.length?results.map(x=>`<div class="item"><h3>${escapeHtml(x.name)}</h3><div class="meta"><span class="pill">${escapeHtml(x.platform)}</span><span class="pill">${escapeHtml(x.category)}</span></div><p>${escapeHtml(x.description)}</p><pre>${escapeHtml(x.query)}</pre><div class="hint">${escapeHtml(x.note)}</div><button data-copy-query="${queries.indexOf(x)}">Копировать запрос</button></div>`).join(''):'<div class="empty">Запросы не найдены.</div>';
+ $('queryResults').querySelectorAll('[data-copy-query]').forEach(b=>b.onclick=()=>copyQuery(Number(b.dataset.copyQuery)));
 }
-async function copyQuery(i){
- try{await navigator.clipboard.writeText(queries[i].query);alert('Запрос скопирован.');}
- catch{alert('Не удалось скопировать запрос.');}
-}
-$('querySearch').oninput=renderQueries;
-$('queryPlatform').onchange=renderQueries;
+async function copyQuery(i){try{await navigator.clipboard.writeText(queries[i].query);alert('Запрос скопирован.')}catch{alert('Не удалось скопировать запрос.')}}
+$('querySearch').oninput=renderQueries;$('queryPlatform').onchange=renderQueries;
 
-/* MITRE ATT&CK */
+/* MITRE */
 function renderMitre(){
- const q=$('mitreSearch').value.toLowerCase();
- const tactic=$('mitreTactic').value;
- const results=techniques.filter(x=>
-  (tactic==='all'||x.tactic===tactic)&&
-  [x.id,x.name,x.tactic,x.description].join(' ').toLowerCase().includes(q)
- );
- $('mitreResults').innerHTML=results.length?results.map(x=>`
- <div class="item">
-  <h3>${escapeHtml(x.id)} — ${escapeHtml(x.name)}</h3>
-  <div class="meta"><span class="pill">${escapeHtml(x.tactic)}</span></div>
-  <p>${escapeHtml(x.description)}</p>
-  <a href="${x.url}" target="_blank" rel="noopener">Открыть технику в MITRE ATT&CK ↗</a>
- </div>`).join(''):'<div class="empty">Техники не найдены.</div>';
+ const q=$('mitreSearch').value.toLowerCase(),tactic=$('mitreTactic').value;
+ const results=techniques.filter(x=>(tactic==='all'||x.tactic===tactic)&&[x.id,x.name,x.tactic,x.description].join(' ').toLowerCase().includes(q));
+ $('mitreResults').innerHTML=results.length?results.map(x=>`<div class="item"><h3>${escapeHtml(x.id)} — ${escapeHtml(x.name)}</h3><div class="meta"><span class="pill">${escapeHtml(x.tactic)}</span></div><p>${escapeHtml(x.description)}</p><a href="${x.url}" target="_blank" rel="noopener">Открыть технику в MITRE ATT&CK ↗</a></div>`).join(''):'<div class="empty">Техники не найдены.</div>';
 }
-$('mitreSearch').oninput=renderMitre;
-$('mitreTactic').onchange=renderMitre;
+$('mitreSearch').oninput=renderMitre;$('mitreTactic').onchange=renderMitre;
 
 /* Threat Intelligence */
 function renderIntel(){
- $('intelResults').innerHTML=intelSources.map(x=>`
- <div class="item">
-  <h3>${escapeHtml(x.name)}</h3>
-  <div class="meta"><span class="pill">${escapeHtml(x.type)}</span><span class="pill yellow">${escapeHtml(x.tag)}</span></div>
-  <p>${escapeHtml(x.desc)}</p>
-  <a href="${x.url}" target="_blank" rel="noopener">Открыть источник ↗</a>
- </div>`).join('');
+ $('intelResults').innerHTML=intelSources.map(x=>`<div class="item"><h3>${escapeHtml(x.name)}</h3><div class="meta"><span class="pill">${escapeHtml(x.type)}</span><span class="pill yellow">${escapeHtml(x.tag)}</span></div><p>${escapeHtml(x.desc)}</p><a href="${x.url}" target="_blank" rel="noopener">Открыть источник ↗</a></div>`).join('');
 }
 
-/* Init: demo data is added only on first visit */
+/* Init */
 if(!localStorage.getItem(DB_KEY)){
  localStorage.setItem(DB_KEY,JSON.stringify(demoIocs.map(x=>({...x,id:makeID(),addedAt:new Date().toISOString()}))));
 }
@@ -945,11 +643,7 @@ function updateStats(){
  $('queryCount').textContent=queries.length;
  $('techCount').textContent=techniques.length;
 }
-renderDB();
-renderQueries();
-renderMitre();
-renderIntel();
-updateStats();
+renderDB();renderQueries();renderMitre();renderIntel();updateStats();
 </script>
 </body>
 </html>
