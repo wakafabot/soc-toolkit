@@ -1,673 +1,411 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b1120">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Конструктор Sigma | SOC Toolkit</title>
 <style>
-:root{
---bg:#0b1120;--side:#101a2d;--panel:#121e32;
---border:#263751;--text:#e5eaf3;--muted:#91a1b9;
---blue:#69baff;--green:#6bd6a1;--red:#ff7777;
-}
+:root{--bg:#0b1120;--side:#101a2d;--panel:#121e32;--border:#263751;--text:#e5eaf3;--muted:#91a1b9;--blue:#69baff;--green:#6bd6a1}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
-font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:14px}
-button,input,select,textarea{font:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,"Segoe UI",Arial,sans-serif}
 .layout{display:flex;min-height:100vh}
-aside{width:245px;flex-shrink:0;background:var(--side);
-border-right:1px solid var(--border);padding:26px 18px}
-.logo{font-size:21px;font-weight:800;margin-bottom:5px}
-.logo span{color:var(--blue)}
-.sub{font-size:9px;letter-spacing:1.3px;color:var(--muted);margin-bottom:40px}
-.nav-label{font-size:10px;color:#71839e;letter-spacing:1px;
-text-transform:uppercase;margin:24px 0 10px}
-.nav{display:block;text-decoration:none;color:#b7c4d9;
-padding:11px;border-radius:7px;margin-bottom:5px;font-size:13px}
-.nav:hover,.nav.active{background:#1c3150;color:var(--blue)}
+aside{width:240px;flex-shrink:0;background:var(--side);border-right:1px solid var(--border);padding:25px 18px}
+.logo{font-size:21px;font-weight:800}.logo span{color:var(--blue)}
+.sub{font-size:9px;color:var(--muted);letter-spacing:1px;margin:6px 0 38px}
+.nav-label{font-size:10px;color:#71839e;margin:23px 0 10px;text-transform:uppercase}
+.nav{display:block;text-decoration:none;color:#b7c4d9;padding:11px;border-radius:7px;margin-bottom:5px;font-size:13px}
+.nav.active,.nav:hover{background:#1c3150;color:var(--blue)}
 main{flex:1;min-width:0;padding:30px 35px;max-width:1700px}
-.top{display:flex;justify-content:space-between;align-items:center;
-gap:12px;flex-wrap:wrap;margin-bottom:30px}
-.crumb{color:var(--muted);font-size:12px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.crumb,.muted{color:var(--muted);font-size:12px}
 .status{color:var(--green);font-size:11px}
-h1{font-size:27px;margin:0 0 9px;letter-spacing:-.7px}
-.desc{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 25px}
-.workspace{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
-gap:20px;align-items:start}
-.panel{background:var(--panel);border:1px solid var(--border);
-border-radius:11px;padding:21px;margin-bottom:17px}
-.panel h2{font-size:15px;margin:0 0 19px}
-.field{margin-bottom:15px}
+h1{font-size:27px;margin:0 0 9px}
+.desc{color:var(--muted);line-height:1.7;font-size:13px;margin:0 0 24px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:20px;margin-bottom:16px}
+.panel h2{font-size:15px;margin:0 0 18px}
+.field{margin-bottom:14px}
 label{display:block;color:#aebdd2;font-size:11px;margin-bottom:7px}
-input,select,textarea{width:100%;background:#0b1527;color:var(--text);
-border:1px solid #30435f;border-radius:6px;padding:10px 11px;outline:none}
+input,select,textarea{width:100%;background:#0b1527;color:var(--text);border:1px solid #30435f;border-radius:6px;padding:10px;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--blue)}
-textarea{resize:vertical;min-height:65px;line-height:1.5}
-input::placeholder,textarea::placeholder{color:#60738e}
+textarea{min-height:65px;resize:vertical;line-height:1.5}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{border:1px solid #30435f;background:#1a2a43;color:#dce8f8;
-border-radius:6px;padding:10px 13px;cursor:pointer;font-size:12px}
-button:hover{border-color:var(--blue);background:#203957}
+button{background:#1a2a43;color:#dce8f8;border:1px solid #30435f;border-radius:6px;padding:10px 13px;cursor:pointer;font-size:12px}
+button:hover{border-color:var(--blue)}
 .primary{background:#2368a4;border-color:#398bd2;color:white}
-.primary:hover{background:#2c7dc2}
-.danger{color:#ff9292}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-.condition{background:#0e192b;border:1px solid #2a3c56;
-border-radius:8px;padding:13px;margin-bottom:10px}
-.condition-head{display:flex;justify-content:space-between;
-align-items:center;margin-bottom:12px}
-.condition-head strong{font-size:12px;color:var(--blue)}
-.condition .grid2{margin-bottom:10px}
-.condition input{margin-bottom:0}
+.condition{background:#0e192b;border:1px solid #2a3c56;border-radius:8px;padding:13px;margin-bottom:10px}
+.condition-head{display:flex;justify-content:space-between;margin-bottom:12px}
+.condition-head strong{color:var(--blue);font-size:12px}
+.hint{font-size:10px;color:#71839e;line-height:1.6;margin-top:7px}
 .code-panel{position:sticky;top:15px}
-.code-head{display:flex;justify-content:space-between;
-align-items:center;gap:10px;margin-bottom:14px}
-.code-head h2{margin:0}
-pre{margin:0;background:#08111f;border:1px solid #263751;
-border-radius:8px;padding:17px;min-height:420px;max-height:70vh;
-overflow:auto;color:#b8d5f3;font:12px/1.7 Consolas,monospace;
-white-space:pre;tab-size:4}
-.validation{font-size:11px;line-height:1.7;margin-top:12px;
-padding:11px;border-radius:7px;background:#0b1728;color:var(--muted);
-white-space:pre-line}
-.validation.ok{color:var(--green)}
-.validation.error{color:#ff9292}
-.hint{color:#71839e;font-size:10px;line-height:1.6;margin-top:7px}
-.footer{color:#637894;font-size:10px;margin-top:30px;
-border-top:1px solid var(--border);padding-top:17px}
+.code-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+pre{margin:0;background:#08111f;border:1px solid var(--border);border-radius:8px;padding:16px;min-height:390px;max-height:65vh;overflow:auto;color:#b8d5f3;font:12px/1.7 Consolas,monospace;white-space:pre}
+.validation{font-size:11px;line-height:1.7;white-space:pre-line;background:#0b1728;padding:11px;border-radius:7px;margin-top:12px;color:var(--muted)}
+.validation.ok{color:var(--green)}.validation.error{color:#ff9292}
+.template-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.template{background:#0d192b;border:1px solid #30435f;border-radius:8px;padding:13px;cursor:pointer;text-align:left;width:100%;color:var(--text)}
+.template:hover{border-color:var(--blue);background:#162941}
+.template strong{display:block;font-size:12px;margin-bottom:7px}
+.template small{display:block;color:var(--muted);font-size:10px;line-height:1.6}
+.template .tag{display:inline-block;color:var(--blue);font-size:9px;margin-top:9px}
+.footer{border-top:1px solid var(--border);padding-top:17px;margin-top:30px;color:#637894;font-size:10px}
 @media(max-width:1000px){.workspace{grid-template-columns:1fr}.code-panel{position:static}}
-@media(max-width:650px){
-.layout{display:block}aside{width:100%;padding:20px}
-.sub{margin-bottom:15px}main{padding:22px 15px}
-.grid2{grid-template-columns:1fr}
-}
+@media(max-width:650px){.layout{display:block}aside{width:100%}main{padding:22px 14px}.grid2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="layout">
-
 <aside>
-  <div class="logo">◈ SOC <span>Toolkit</span></div>
-  <div class="sub">SECURITY OPERATIONS WORKSPACE</div>
-
-  <div class="nav-label">Рабочее пространство</div>
-  <a class="nav" href="../">⌂ Главная</a>
-
-  <div class="nav-label">Обнаружение и реагирование</div>
-  <a class="nav active" href="./">⌘ Конструктор Sigma</a>
-  <a class="nav" href="../incident-report/">▤ Отчёты об инцидентах</a>
-  <a class="nav" href="../threat-hunting/">⌖ Поиск угроз</a>
-
-  <div class="nav-label">Полезные ресурсы</div>
-  <a class="nav" href="https://sigmahq.io/sigma-specification/"
-     target="_blank" rel="noopener noreferrer">Спецификация Sigma ↗</a>
-  <a class="nav" href="https://github.com/SigmaHQ/sigma"
-     target="_blank" rel="noopener noreferrer">Библиотека SigmaHQ ↗</a>
+ <div class="logo">◈ SOC <span>Toolkit</span></div>
+ <div class="sub">SECURITY OPERATIONS WORKSPACE</div>
+ <div class="nav-label">Рабочее пространство</div>
+ <a class="nav" href="../">⌂ Главная</a>
+ <div class="nav-label">Обнаружение и реагирование</div>
+ <a class="nav active" href="./">⌘ Конструктор Sigma</a>
+ <a class="nav" href="../incident-report/">▤ Отчёты об инцидентах</a>
+ <a class="nav" href="../threat-hunting/">⌖ Поиск угроз</a>
+ <div class="nav-label">Ресурсы</div>
+ <a class="nav" href="https://github.com/SigmaHQ/sigma" target="_blank" rel="noopener">SigmaHQ ↗</a>
+ <a class="nav" href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&CK ↗</a>
 </aside>
 
 <main>
-  <div class="top">
-    <div class="crumb">SOC Toolkit / Обнаружение угроз / Конструктор Sigma</div>
-    <div class="status">● ЛОКАЛЬНЫЙ ГЕНЕРАТОР</div>
-  </div>
+<div class="top">
+ <div class="crumb">SOC Toolkit / Обнаружение угроз / Конструктор Sigma</div>
+ <div class="status">● ЛОКАЛЬНЫЙ ГЕНЕРАТОР</div>
+</div>
 
-  <h1>Конструктор Sigma</h1>
-  <p class="desc">
-    Создание правил обнаружения в формате Sigma YAML.
-    Настройте источник событий, условия обнаружения и параметры правила.
-  </p>
+<h1>Конструктор Sigma</h1>
+<p class="desc">Создавайте правила обнаружения, используйте готовые сценарии и экспортируйте результаты в Sigma YAML.</p>
 
-  <div class="workspace">
-    <div>
+<section class="panel">
+ <h2>Библиотека готовых шаблонов</h2>
+ <p class="muted">Выберите сценарий — конструктор автоматически заполнит параметры правила. После загрузки вы сможете изменить любые условия.</p>
+ <div class="template-grid" id="templates"></div>
+ <div class="hint">Шаблоны являются начальными эвристиками. Перед использованием в SOC проверьте соответствие полей вашей нормализации логов и протестируйте правила.</div>
+</section>
 
-      <section class="panel">
-        <h2>01 / Основная информация</h2>
+<div class="workspace">
+<div>
 
-        <div class="field">
-          <label for="title">Название правила *</label>
-          <input id="title" value="Подозрительное выполнение процесса"
-                 placeholder="Введите название правила">
-        </div>
+<section class="panel">
+<h2>01 / Основная информация</h2>
+<div class="field"><label>Название правила *</label><input id="title"></div>
+<div class="field"><label>Описание</label><textarea id="description"></textarea></div>
+<div class="grid2">
+ <div class="field"><label>Автор</label><input id="author" placeholder="SOC Analyst"></div>
+ <div class="field"><label>Статус</label><select id="status"><option value="experimental">Экспериментальное</option><option value="test">Тестовое</option><option value="stable">Стабильное</option><option value="deprecated">Устаревшее</option></select></div>
+</div>
+<div class="grid2">
+ <div class="field"><label>Критичность</label><select id="level"><option value="informational">Информационная</option><option value="low">Низкая</option><option value="medium">Средняя</option><option value="high">Высокая</option><option value="critical">Критическая</option></select></div>
+ <div class="field"><label>MITRE ATT&CK ID</label><input id="mitre" placeholder="attack.t1059.001"></div>
+</div>
+<div class="field"><label>Ссылки на источники (каждая с новой строки)</label><textarea id="references"></textarea></div>
+</section>
 
-        <div class="field">
-          <label for="description">Описание</label>
-          <textarea id="description">Обнаруживает подозрительное выполнение процессов по заданным индикаторам.</textarea>
-        </div>
+<section class="panel">
+<h2>02 / Источник событий</h2>
+<div class="field"><label>Быстрый выбор источника</label>
+<select id="profile">
+<option value="windows">Windows Security</option>
+<option value="sysmon">Windows Sysmon</option>
+<option value="powershell">Windows PowerShell</option>
+<option value="linux">Linux Auditd</option>
+<option value="custom">Пользовательский источник</option>
+</select></div>
+<div class="grid2">
+ <div class="field"><label>Продукт</label><input id="product"></div>
+ <div class="field"><label>Служба / источник</label><input id="service"></div>
+</div>
+<div class="field"><label>Категория событий</label><input id="category" placeholder="process_creation"></div>
+<div class="field"><label>Event ID (если требуется)</label><input id="eventid" placeholder="4625"></div>
+<div class="hint">Категория событий и Event ID должны соответствовать реальному источнику логов. Не все Sigma-правила требуют явного Event ID.</div>
+</section>
 
-        <div class="grid2">
-          <div class="field">
-            <label for="author">Автор</label>
-            <input id="author" placeholder="Например, SOC Analyst">
-          </div>
-          <div class="field">
-            <label for="status">Статус правила</label>
-            <select id="status">
-              <option value="experimental">Экспериментальное</option>
-              <option value="test" selected>Тестовое</option>
-              <option value="stable">Стабильное</option>
-              <option value="deprecated">Устаревшее</option>
-            </select>
-          </div>
-        </div>
+<section class="panel">
+<h2>03 / Условия обнаружения</h2>
+<div class="field"><label>Объединение условий</label>
+<select id="logic"><option value="and">AND — все условия должны совпасть</option><option value="or">OR — достаточно одного условия</option></select></div>
+<div id="conditions"></div>
+<div class="actions"><button class="primary" id="add">+ Добавить условие</button></div>
+</section>
 
-        <div class="grid2">
-          <div class="field">
-            <label for="level">Критичность</label>
-            <select id="level">
-              <option value="informational">Информационная</option>
-              <option value="low">Низкая</option>
-              <option value="medium" selected>Средняя</option>
-              <option value="high">Высокая</option>
-              <option value="critical">Критическая</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="category">Категория / MITRE ATT&CK</label>
-            <input id="category" placeholder="attack.execution">
-          </div>
-        </div>
+<section class="panel">
+<h2>04 / Дополнительные параметры</h2>
+<div class="field"><label>Интересующие поля (через запятую)</label><input id="fields" placeholder="Image, CommandLine, User"></div>
+<div class="field"><label>Известные ложные срабатывания</label><textarea id="falsepositives"></textarea></div>
+<div class="field"><label>Дополнительные теги</label><input id="tags" placeholder="attack.execution"></div>
+<div class="actions">
+<button id="reset">Очистить форму</button>
+<button id="newid">Создать новый UUID</button>
+</div>
+<div class="hint" id="uuid"></div>
+</section>
+</div>
 
-        <div class="field">
-          <label for="references">Ссылки на источники (каждая с новой строки)</label>
-          <textarea id="references" placeholder="https://example.com/report"></textarea>
-        </div>
-      </section>
-
-      <section class="panel">
-        <h2>02 / Источник событий</h2>
-
-        <div class="field">
-          <label for="profile">Быстрый выбор источника</label>
-          <select id="profile">
-            <option value="windows">Windows Security</option>
-            <option value="sysmon">Windows Sysmon</option>
-            <option value="powershell">Windows PowerShell</option>
-            <option value="linux">Linux Auditd</option>
-            <option value="custom">Пользовательский источник</option>
-          </select>
-        </div>
-
-        <div class="grid2">
-          <div class="field">
-            <label for="product">Продукт *</label>
-            <input id="product" value="windows">
-          </div>
-          <div class="field">
-            <label for="service">Служба / Источник</label>
-            <input id="service" value="security">
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="logcategory">Категория событий</label>
-          <select id="logcategory">
-            <option value="">Не указана</option>
-            <option value="process_creation">Создание процесса</option>
-            <option value="file_event">События с файлами</option>
-            <option value="network_connection">Сетевые соединения</option>
-            <option value="registry_event">Изменения реестра</option>
-            <option value="authentication">Аутентификация</option>
-            <option value="process_access">Доступ к процессам</option>
-            <option value="ps_script">Скрипты PowerShell</option>
-            <option value="firewall">Межсетевой экран</option>
-            <option value="webserver">Веб-сервер</option>
-            <option value="driver_load">Загрузка драйверов</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="eventid">Идентификатор события (Event ID)</label>
-          <input id="eventid" placeholder="Например: 4624, 4625, 4688">
-          <div class="hint">
-            Event ID будет добавлен в условия обнаружения.
-            Убедитесь, что используемое поле соответствует вашему источнику логов.
-          </div>
-        </div>
-      </section>
-
-      <section class="panel">
-        <h2>03 / Логика обнаружения</h2>
-
-        <div class="field">
-          <label for="logic">Как объединять условия?</label>
-          <select id="logic">
-            <option value="and">AND — должны совпасть все условия</option>
-            <option value="or">OR — достаточно совпадения одного условия</option>
-          </select>
-          <div class="hint">
-            Каждое условие будет создано как отдельная секция selection.
-          </div>
-        </div>
-
-        <div id="conditions"></div>
-
-        <div class="actions">
-          <button type="button" class="primary" id="addCondition">
-            + Добавить условие
-          </button>
-        </div>
-      </section>
-
-      <section class="panel">
-        <h2>04 / Дополнительные параметры</h2>
-
-        <div class="field">
-          <label for="fields">Интересующие поля (через запятую)</label>
-          <input id="fields" placeholder="Image, CommandLine, User">
-        </div>
-
-        <div class="field">
-          <label for="falsepositives">Известные ложные срабатывания</label>
-          <textarea id="falsepositives"
-            placeholder="Каждое описание с новой строки"></textarea>
-        </div>
-
-        <div class="field">
-          <label for="tags">Дополнительные теги (через запятую)</label>
-          <input id="tags" placeholder="attack.execution, attack.t1059">
-        </div>
-
-        <div class="actions">
-          <button type="button" id="reset">Очистить форму</button>
-          <button type="button" id="newId">Создать новый UUID</button>
-        </div>
-        <div class="hint" id="ruleId"></div>
-      </section>
-    </div>
-
-    <div class="panel code-panel">
-      <div class="code-head">
-        <h2>05 / Предпросмотр YAML</h2>
-        <span class="status" id="previewStatus">● АКТИВЕН</span>
-      </div>
-
-      <pre id="output"></pre>
-
-      <div id="validation" class="validation"></div>
-
-      <div class="actions" style="margin-top:15px">
-        <button class="primary" type="button" id="download">
-          ↓ Скачать .yml
-        </button>
-        <button type="button" id="copy">Копировать YAML</button>
-      </div>
-
-      <div class="hint">
-        Генерация выполняется локально в браузере. Данные не отправляются
-        на сервер. Проверка формы не заменяет полную проверку Sigma Schema
-        и тестирование правила в SIEM.
-      </div>
-    </div>
-  </div>
-
-  <div class="footer">
-    SOC Toolkit · Конструктор Sigma v1.1 · Интерфейс на русском языке
-  </div>
+<div class="panel code-panel">
+<div class="code-head"><h2>05 / Предпросмотр YAML</h2><span class="status" id="state">● ГОТОВО</span></div>
+<pre id="output"></pre>
+<div id="validation" class="validation"></div>
+<div class="actions" style="margin-top:14px">
+<button class="primary" id="download">↓ Скачать .yml</button>
+<button id="copy">Копировать YAML</button>
+</div>
+<div class="hint">Данные обрабатываются локально в браузере. Это базовая проверка формы, а не полная проверка Sigma Schema. Для production используйте Sigma CLI / pySigma.</div>
+</div>
+</div>
+<div class="footer">SOC Toolkit · Конструктор Sigma v1.2 · Интерфейс на русском языке</div>
 </main>
 </div>
 
 <script>
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
+let uuid=makeUUID(),counter=0;
 
-let ruleUUID = newUUID();
-let conditionCount = 0;
-
-const severityValues = {
-  informational:"informational",
-  low:"low",
-  medium:"medium",
-  high:"high",
-  critical:"critical"
-};
-
-function newUUID(){
-  if(crypto.randomUUID) return crypto.randomUUID();
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
-    const r=Math.random()*16|0;
-    return (c==='x'?r:(r&3|8)).toString(16);
-  });
+function makeUUID(){
+ if(crypto.randomUUID)return crypto.randomUUID();
+ return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+  const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);
+ });
 }
+function q(v){return "'"+String(v).replace(/'/g,"''")+"'"}
+function line(a,k,v,n=0){a.push(' '.repeat(n)+k+': '+q(v))}
+function date(){return new Date().toISOString().slice(0,10)}
 
-function today(){
-  const d=new Date();
-  return [
-    d.getFullYear(),
-    String(d.getMonth()+1).padStart(2,'0'),
-    String(d.getDate()).padStart(2,'0')
-  ].join('-');
+const templates=[
+{
+ id:'failed',name:'Многократные неудачные входы',
+ desc:'Обнаруживает отдельные события неудачной аутентификации. Для поиска брутфорса по количеству попыток нужна корреляция или агрегация в SIEM.',
+ product:'windows',service:'security',category:'',eventid:'4625',
+ level:'medium',mitre:'attack.credential_access',
+ tags:'attack.t1110',
+ conditions:[['LogonType','','3'],['TargetUserName|exists','exists','']]
+},
+{
+ id:'account',name:'Создание учётной записи',
+ desc:'Обнаруживает событие создания учётной записи Windows. Само по себе создание пользователя не является признаком атаки — требуется контекст расследования.',
+ product:'windows',service:'security',category:'',eventid:'4720',
+ level:'medium',mitre:'attack.persistence',
+ tags:'attack.t1136',
+ conditions:[]
+},
+{
+ id:'psscript',name:'Подозрительный PowerShell',
+ desc:'Ищет подозрительные команды в журнале PowerShell Script Block Logging. Требуется включённое журналирование блоков скриптов.',
+ product:'windows',service:'powershell',category:'ps_script',eventid:'',
+ level:'high',mitre:'attack.execution',
+ tags:'attack.t1059.001',
+ conditions:[['ScriptBlockText|contains','contains','DownloadString'],['ScriptBlockText|contains','contains','IEX']]
+},
+{
+ id:'encoded',name:'PowerShell с EncodedCommand',
+ desc:'Обнаруживает запуск PowerShell с параметром кодирования команды. Возможны легитимные административные сценарии.',
+ product:'windows',service:'',category:'process_creation',eventid:'',
+ level:'medium',mitre:'attack.execution',
+ tags:'attack.t1059.001',
+ conditions:[['Image|endswith','endswith','\\powershell.exe'],['CommandLine|contains','contains','-EncodedCommand']]
+},
+{
+ id:'lolbin',name:'Подозрительное использование LOLBins',
+ desc:'Пример поиска подозрительных командных строк certutil. Необходимо адаптировать список инструментов и аргументов под инфраструктуру.',
+ product:'windows',service:'',category:'process_creation',eventid:'',
+ level:'high',mitre:'attack.defense_evasion',
+ tags:'attack.t1218',
+ conditions:[['Image|endswith','endswith','\\certutil.exe'],['CommandLine|contains','contains','-urlcache']]
 }
+];
 
-function yamlString(value){
-  return "'"+String(value).replace(/'/g,"''")+"'";
-}
-
-function addLine(lines,key,value,indent=0){
-  lines.push(' '.repeat(indent)+key+': '+yamlString(value));
+function renderTemplates(){
+ $('templates').innerHTML='';
+ templates.forEach(t=>{
+  const b=document.createElement('button');
+  b.type='button';b.className='template';
+  const strong=document.createElement('strong');strong.textContent=t.name;
+  const small=document.createElement('small');small.textContent=t.desc;
+  const tag=document.createElement('span');tag.className='tag';tag.textContent=t.mitre.toUpperCase();
+  b.append(strong,small,tag);
+  b.addEventListener('click',()=>loadTemplate(t.id));
+  $('templates').appendChild(b);
+ });
 }
 
 function addCondition(field='',modifier='',value=''){
-  conditionCount++;
-  const id=conditionCount;
-
-  const div=document.createElement('div');
-  div.className='condition';
-  div.dataset.id=id;
-
-  div.innerHTML=`
-    <div class="condition-head">
-      <strong>УСЛОВИЕ ${id}</strong>
-      <button type="button" class="danger remove">Удалить</button>
-    </div>
-    <div class="grid2">
-      <div>
-        <label>Название поля лога</label>
-        <input class="cond-field" placeholder="Image, CommandLine, EventID">
-      </div>
-      <div>
-        <label>Тип сравнения</label>
-        <select class="cond-modifier">
-          <option value="">Точное совпадение</option>
-          <option value="contains">Содержит</option>
-          <option value="startswith">Начинается с</option>
-          <option value="endswith">Заканчивается на</option>
-          <option value="re">Регулярное выражение</option>
-          <option value="exists">Поле существует</option>
-        </select>
-      </div>
-    </div>
-    <div>
-      <label>Искомое значение</label>
-      <input class="cond-value" placeholder="Введите значение для обнаружения">
-    </div>
-  `;
-
-  div.querySelector('.cond-field').value=field;
-  div.querySelector('.cond-modifier').value=modifier;
-  div.querySelector('.cond-value').value=value;
-
-  div.querySelectorAll('input,select').forEach(el=>{
-    el.addEventListener('input',generate);
-    el.addEventListener('change',generate);
-  });
-
-  div.querySelector('.remove').addEventListener('click',()=>{
-    div.remove();
-    renumber();
-    generate();
-  });
-
-  const modifierSelect=div.querySelector('.cond-modifier');
-  const valueInput=div.querySelector('.cond-value');
-
-  modifierSelect.addEventListener('change',()=>{
-    valueInput.disabled=modifierSelect.value==='exists';
-    valueInput.placeholder=modifierSelect.value==='exists'
-      ?'Для этого типа сравнения значение не требуется'
-      :'Введите значение для обнаружения';
-  });
-
-  valueInput.disabled=modifier==='exists';
-
-  $('conditions').appendChild(div);
-  renumber();
-  generate();
+ counter++;
+ const d=document.createElement('div');d.className='condition';
+ d.innerHTML=`
+ <div class="condition-head"><strong>УСЛОВИЕ ${counter}</strong><button type="button" class="remove">Удалить</button></div>
+ <div class="grid2">
+ <div><label>Поле журнала</label><input class="f" placeholder="Image, CommandLine"></div>
+ <div><label>Тип сравнения</label><select class="m">
+ <option value="">Точное совпадение</option><option value="contains">Содержит</option>
+ <option value="startswith">Начинается с</option><option value="endswith">Заканчивается на</option>
+ <option value="re">Регулярное выражение</option><option value="exists">Поле существует</option>
+ </select></div></div>
+ <label>Искомое значение</label><input class="v" placeholder="Значение для обнаружения">`;
+ d.querySelector('.f').value=field;
+ d.querySelector('.m').value=modifier;
+ d.querySelector('.v').value=value;
+ d.querySelector('.m').addEventListener('change',()=>{
+  d.querySelector('.v').disabled=d.querySelector('.m').value==='exists';generate();
+ });
+ d.querySelectorAll('input,select').forEach(x=>{x.addEventListener('input',generate);x.addEventListener('change',generate)});
+ d.querySelector('.remove').addEventListener('click',()=>{d.remove();renumber();generate()});
+ d.querySelector('.v').disabled=modifier==='exists';
+ $('conditions').appendChild(d);renumber();generate();
 }
-
 function renumber(){
-  [...$('conditions').children].forEach((el,i)=>{
-    el.querySelector('strong').textContent='УСЛОВИЕ '+(i+1);
-  });
+ [...$('conditions').children].forEach((d,i)=>d.querySelector('strong').textContent='УСЛОВИЕ '+(i+1));
 }
-
 function getConditions(){
-  return [...$('conditions').children].map(el=>({
-    field:el.querySelector('.cond-field').value.trim(),
-    modifier:el.querySelector('.cond-modifier').value,
-    value:el.querySelector('.cond-value').value.trim()
-  })).filter(c=>c.field);
+ return [...$('conditions').children].map(d=>({
+ field:d.querySelector('.f').value.trim(),
+ mod:d.querySelector('.m').value,
+ value:d.querySelector('.v').value.trim()
+ })).filter(c=>c.field);
 }
 
-function buildRule(){
-  const title=$('title').value.trim();
-  const product=$('product').value.trim();
-  const service=$('service').value.trim();
-  const category=$('logcategory').value;
-  const eventid=$('eventid').value.trim();
-  const conditions=getConditions();
-  const errors=[];
+function loadTemplate(id){
+ const t=templates.find(x=>x.id===id);if(!t)return;
+ $('title').value=t.name;
+ $('description').value=t.desc;
+ $('author').value='SOC Analyst';
+ $('status').value='test';
+ $('level').value=t.level;
+ $('mitre').value=t.mitre;
+ $('tags').value=t.tags;
+ $('profile').value=t.product==='linux'?'linux':t.service==='powershell'?'powershell':t.service==='sysmon'?'sysmon':t.product==='windows'&&t.service==='security'?'windows':'custom';
+ $('product').value=t.product;
+ $('service').value=t.service;
+ $('category').value=t.category;
+ $('eventid').value=t.eventid;
+ $('logic').value='and';
+ $('references').value='';
+ $('fields').value='';
+ $('falsepositives').value='Легитимная административная активность. Проверьте контекст и владельца процесса.';
+ $('conditions').innerHTML='';counter=0;
+ t.conditions.forEach(c=>addCondition(c[0],c[1],c[2]));
+ if(!t.conditions.length)addCondition();
+ generate();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
 
-  if(!title) errors.push('Необходимо указать название правила.');
-  if(!product&&!service&&!category)
-    errors.push('Укажите хотя бы один параметр источника событий.');
-  if(conditions.length===0&&!eventid)
-    errors.push('Добавьте хотя бы одно условие обнаружения или Event ID.');
-  if(conditions.some(c=>!c.value&&c.modifier!=='exists'))
-    errors.push('Заполните искомое значение для каждого условия.');
-  if(conditions.some(c=>c.value&&c.modifier==='exists'))
-    errors.push('Для условия «Поле существует» значение указывать не нужно.');
-  if(conditions.some(c=>c.field.includes('|')))
-    errors.push('Не используйте символ | в названии поля.');
-  if(conditions.some(c=>c.field.includes('\n')))
-    errors.push('Название поля не должно содержать перенос строки.');
-  if(conditions.some(c=>c.value.includes('\n')))
-    errors.push('Искомое значение не должно содержать перенос строки.');
-  if(eventid&&!/^\d+$/.test(eventid))
-    errors.push('Event ID должен содержать только цифры.');
+function build(){
+ const errors=[];
+ const title=$('title').value.trim();
+ const product=$('product').value.trim();
+ const service=$('service').value.trim();
+ const category=$('category').value.trim();
+ const eventid=$('eventid').value.trim();
+ const conditions=getConditions();
 
-  const lines=[];
+ if(!title)errors.push('Укажите название правила.');
+ if(!product&&!service&&!category)errors.push('Укажите источник событий.');
+ if(!conditions.length&&!eventid)errors.push('Добавьте хотя бы одно условие.');
+ if(conditions.some(c=>!c.value&&c.mod!=='exists'))errors.push('Заполните значения условий.');
+ if(conditions.some(c=>c.value&&c.mod==='exists'))errors.push('Для проверки существования поля значение не требуется.');
+ if(conditions.some(c=>c.field.includes('\n')||c.field.includes(':')))errors.push('Проверьте названия полей.');
+ if(eventid&&!/^\d+$/.test(eventid))errors.push('Event ID должен быть числом.');
 
-  addLine(lines,'title',title||'Untitled detection rule');
-  addLine(lines,'id',ruleUUID);
-  addLine(lines,'status',$('status').value);
+ const a=[];
+ line(a,'title',title||'Untitled rule');
+ line(a,'id',uuid);
+ line(a,'status',$('status').value);
+ if($('description').value.trim())line(a,'description',$('description').value.trim());
+ if($('author').value.trim())line(a,'author',$('author').value.trim());
+ a.push('date: '+date());
 
-  if($('description').value.trim())
-    addLine(lines,'description',$('description').value.trim());
+ const refs=$('references').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ if(refs.length){a.push('references:');refs.forEach(x=>a.push('    - '+q(x)))}
 
-  if($('author').value.trim())
-    addLine(lines,'author',$('author').value.trim());
+ a.push('logsource:');
+ if(product)line(a,'product',product,4);
+ if(service)line(a,'service',service,4);
+ if(category)line(a,'category',category,4);
 
-  lines.push('date: '+today());
-
-  const refs=$('references').value.split('\n')
-    .map(x=>x.trim()).filter(Boolean);
-
-  if(refs.length){
-    lines.push('references:');
-    refs.forEach(x=>lines.push('    - '+yamlString(x)));
-  }
-
-  lines.push('logsource:');
-  if(product)addLine(lines,'product',product,4);
-  if(service)addLine(lines,'service',service,4);
-  if(category)addLine(lines,'category',category,4);
-
-  lines.push('detection:');
-
-  let selections=[...conditions];
-
-  if(eventid){
-    selections.unshift({
-      field:'EventID',modifier:'',value:eventid
-    });
-  }
-
-  selections.forEach((c,i)=>{
-    const name='selection_'+(i+1);
-    lines.push('    '+name+':');
-    const key=c.field+(c.modifier?'|'+c.modifier:'');
-
-    if(c.modifier==='exists'){
-      lines.push('        '+key+': true');
-    }else{
-      addLine(lines,key,c.value,8);
-    }
+ a.push('detection:');
+ let all=[...conditions];
+ if(eventid)all.unshift({field:'EventID',mod:'',value:eventid});
+ if(all.length){
+  all.forEach((c,i)=>{
+   a.push('    selection_'+(i+1)+':');
+   const key=c.field+(c.mod?'|'+c.mod:'');
+   if(c.mod==='exists')a.push('        '+key+': true');
+   else if(c.mod==='contains'||c.mod==='startswith'||c.mod==='endswith'||c.mod==='re'){
+    line(a,key,c.value,8);
+   }else line(a,key,c.value,8);
   });
+  const names=all.map((c,i)=>'selection_'+(i+1));
+  line(a,'condition',names.length===1?names[0]:names.join($('logic').value==='and'?' and ':' or '),4);
+ }
 
-  const names=selections.map((c,i)=>'selection_'+(i+1));
-  let expression='';
+ const fields=$('fields').value.split(',').map(x=>x.trim()).filter(Boolean);
+ if(fields.length){a.push('fields:');fields.forEach(x=>a.push('    - '+q(x)))}
+ const fp=$('falsepositives').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ if(fp.length){a.push('falsepositives:');fp.forEach(x=>a.push('    - '+q(x)))}
+ line(a,'level',$('level').value);
 
-  if(names.length===1)expression=names[0];
-  else if(names.length>1){
-    expression=$('logic').value==='and'
-      ?names.join(' and ')
-      :names.join(' or ');
-  }
+ const tags=$('tags').value.split(',').map(x=>x.trim()).filter(Boolean);
+ const mitre=$('mitre').value.trim();
+ if(mitre&&!tags.includes(mitre))tags.unshift(mitre);
+ if(tags.length){a.push('tags:');tags.forEach(x=>a.push('    - '+q(x)))}
 
-  addLine(lines,'condition',expression,4);
-
-  const fields=$('fields').value.split(',')
-    .map(x=>x.trim()).filter(Boolean);
-
-  if(fields.length){
-    lines.push('fields:');
-    fields.forEach(x=>lines.push('    - '+yamlString(x)));
-  }
-
-  const fp=$('falsepositives').value.split('\n')
-    .map(x=>x.trim()).filter(Boolean);
-
-  if(fp.length){
-    lines.push('falsepositives:');
-    fp.forEach(x=>lines.push('    - '+yamlString(x)));
-  }
-
-  addLine(lines,'level',$('level').value);
-
-  const tags=$('tags').value.split(',')
-    .map(x=>x.trim()).filter(Boolean);
-
-  const categoryTag=$('category').value.trim();
-  if(categoryTag)tags.unshift(categoryTag);
-
-  if(tags.length){
-    lines.push('tags:');
-    tags.forEach(x=>lines.push('    - '+yamlString(x)));
-  }
-
-  return {yaml:lines.join('\n')+'\n',errors};
+ return {yaml:a.join('\n')+'\n',errors};
 }
 
 function generate(){
-  const result=buildRule();
-  $('output').textContent=result.yaml;
-
-  if(result.errors.length){
-    $('validation').className='validation error';
-    $('validation').textContent=
-      '✕ Требуется исправление:\n'+
-      result.errors.map(x=>'• '+x).join('\n');
-    $('previewStatus').textContent='● ЕСТЬ ОШИБКИ';
-    $('previewStatus').style.color='#ff9292';
-  }else{
-    $('validation').className='validation ok';
-    $('validation').textContent=
-      '✓ Основные проверки заполнения пройдены. YAML сформирован.\n'+
-      'Для полной проверки Sigma Schema используйте Sigma CLI / pySigma.';
-    $('previewStatus').textContent='● ГОТОВО';
-    $('previewStatus').style.color='#6bd6a1';
-  }
-
-  $('ruleId').textContent='UUID правила: '+ruleUUID;
+ const r=build();$('output').textContent=r.yaml;
+ $('uuid').textContent='UUID правила: '+uuid;
+ $('validation').className='validation '+(r.errors.length?'error':'ok');
+ $('validation').textContent=r.errors.length?'✕ Требуется исправление:\n'+r.errors.map(x=>'• '+x).join('\n'):'✓ Основные проверки заполнения пройдены. Полная проверка Sigma Schema не выполнялась.';
+ $('state').textContent=r.errors.length?'● ПРОВЕРЬТЕ ФОРМУ':'● ГОТОВО';
+ $('state').style.color=r.errors.length?'#ff9292':'#6bd6a1';
 }
-
 function download(){
-  const result=buildRule();
-
-  if(result.errors.length){
-    alert('Сначала исправьте ошибки в форме.');
-    return;
-  }
-
-  const slug=$('title').value.trim().toLowerCase()
-    .replace(/[^a-z0-9а-яё]+/gi,'_')
-    .replace(/^_|_$/g,'');
-
-  const filename=(slug||'sigma_detection_rule').slice(0,60)+'.yml';
-
-  const blob=new Blob([result.yaml],{
-    type:'text/yaml;charset=utf-8'
-  });
-
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;
-  a.download=filename;
-  a.click();
-  URL.revokeObjectURL(url);
+ const r=build();if(r.errors.length){alert('Исправьте ошибки перед скачиванием.');return}
+ const name=$('title').value.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'sigma_rule';
+ const blob=new Blob([r.yaml],{type:'text/yaml;charset=utf-8'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');
+ a.href=url;a.download=name+'.yml';a.click();URL.revokeObjectURL(url);
 }
-
-async function copyYaml(){
-  try{
-    await navigator.clipboard.writeText($('output').textContent);
-    $('copy').textContent='Скопировано!';
-    setTimeout(()=>$('copy').textContent='Копировать YAML',1500);
-  }catch{
-    alert('Не удалось получить доступ к буферу обмена. Выделите YAML и скопируйте вручную.');
-  }
+async function copy(){
+ try{await navigator.clipboard.writeText($('output').textContent);$('copy').textContent='Скопировано!';setTimeout(()=>$('copy').textContent='Копировать YAML',1500)}
+ catch{alert('Не удалось скопировать. Выделите текст YAML вручную.')}
 }
-
-function applyProfile(){
-  const profiles={
-    windows:{product:'windows',service:'security',category:'',eventid:'4624'},
-    sysmon:{product:'windows',service:'sysmon',category:'process_creation',eventid:'1'},
-    powershell:{product:'windows',service:'powershell',category:'ps_script',eventid:'4104'},
-    linux:{product:'linux',service:'auditd',category:'process_creation',eventid:''},
-    custom:{product:'',service:'',category:'',eventid:''}
-  };
-
-  const p=profiles[$('profile').value];
-  $('product').value=p.product;
-  $('service').value=p.service;
-  $('logcategory').value=p.category;
-  $('eventid').value=p.eventid;
-  generate();
+function reset(){
+ if(!confirm('Очистить все поля?'))return;
+ ['title','description','author','mitre','references','product','service','category','eventid','fields','falsepositives','tags'].forEach(id=>$(id).value='');
+ $('conditions').innerHTML='';counter=0;uuid=makeUUID();addCondition();generate();
 }
-
-function resetForm(){
-  if(!confirm('Вы действительно хотите очистить все поля формы?'))return;
-
-  $('title').value='';
-  $('description').value='';
-  $('author').value='';
-  $('status').value='experimental';
-  $('level').value='medium';
-  $('category').value='';
-  $('references').value='';
-  $('profile').value='custom';
-  $('product').value='';
-  $('service').value='';
-  $('logcategory').value='';
-  $('eventid').value='';
-  $('logic').value='and';
-  $('fields').value='';
-  $('falsepositives').value='';
-  $('tags').value='';
-  $('conditions').innerHTML='';
-  conditionCount=0;
-  ruleUUID=newUUID();
-  addCondition();
-  generate();
-}
-
-$('addCondition').addEventListener('click',()=>addCondition());
-$('download').addEventListener('click',download);
-$('copy').addEventListener('click',copyYaml);
-$('reset').addEventListener('click',resetForm);
-$('newId').addEventListener('click',()=>{
-  ruleUUID=newUUID();
-  generate();
+$('add').onclick=()=>addCondition();
+$('download').onclick=download;
+$('copy').onclick=copy;
+$('reset').onclick=reset;
+$('newid').onclick=()=>{uuid=makeUUID();generate()};
+$('profile').onchange=()=>{
+ const p={
+ windows:['windows','security','', ''],
+ sysmon:['windows','sysmon','process_creation',''],
+ powershell:['windows','powershell','ps_script',''],
+ linux:['linux','auditd','process_creation',''],
+ custom:['','','','']
+ }[$('profile').value];
+ ['product','service','category','eventid'].forEach((id,i)=>$(id).value=p[i]);
+ generate();
+};
+document.querySelectorAll('main input,main select,main textarea').forEach(el=>{
+ if(!el.closest('.condition')){el.addEventListener('input',generate);el.addEventListener('change',generate)}
 });
-$('profile').addEventListener('change',applyProfile);
-
-document.querySelectorAll('main input, main select, main textarea')
-.forEach(el=>{
-  if(el.closest('.condition'))return;
-  el.addEventListener('input',generate);
-  el.addEventListener('change',generate);
-});
-
-addCondition('Image','endswith','whoami.exe');
+renderTemplates();
+addCondition('Image','endswith','\\whoami.exe');
+$('title').value='Подозрительный запуск whoami';
+$('description').value='Пример обнаружения запуска whoami.exe. Само по себе выполнение команды не обязательно является вредоносным.';
+$('product').value='windows';
+$('category').value='process_creation';
+$('level').value='low';
+$('mitre').value='attack.discovery';
+$('tags').value='attack.t1033';
 generate();
 </script>
 </body>
