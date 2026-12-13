@@ -41,6 +41,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue)}
 textarea{min-height:85px;resize:vertical;line-height:1.5}
 button{background:#1a2a43;color:#dce8f8;border:1px solid #30435f;border-radius:6px;padding:10px 13px;cursor:pointer;font-size:12px}
 button:hover{border-color:var(--blue)}
+button:disabled{opacity:.5;cursor:not-allowed}
 .primary{background:#2368a4;border-color:#398bd2;color:white}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
@@ -48,7 +49,7 @@ button:hover{border-color:var(--blue)}
 .stat strong{display:block;font-size:23px;color:var(--blue);margin-bottom:5px}
 .stat span{font-size:10px;color:var(--muted)}
 .result{background:#0e192b;border:1px solid #2a3c56;border-radius:8px;padding:14px;margin-top:10px}
-.result-title{font-size:13px;font-weight:700;margin-bottom:8px}
+.result-title{font-size:13px;font-weight:700;margin-bottom:8px;overflow-wrap:anywhere}
 .meta{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
 .pill{display:inline-block;background:#1a2a43;color:var(--blue);padding:5px 8px;border-radius:5px;font-size:10px}
 .pill.red{color:var(--red)}.pill.yellow{color:var(--yellow)}.pill.green{color:var(--green)}
@@ -57,14 +58,21 @@ pre{margin:10px 0;background:#08111f;border:1px solid var(--border);border-radiu
 .item{background:#0e192b;border:1px solid #2a3c56;border-radius:8px;padding:14px;margin-bottom:10px}
 .item h3{font-size:13px;margin:0 0 8px}
 .item p{font-size:11px;line-height:1.6;color:var(--muted);margin:7px 0}
-.item a{color:var(--blue);font-size:11px;text-decoration:none}
-.item a:hover{text-decoration:underline}
+.item a,.result a{color:var(--blue);font-size:11px;text-decoration:none}
+.item a:hover,.result a:hover{text-decoration:underline}
 .hint{font-size:10px;color:#71839e;line-height:1.6;margin-top:8px}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:11px}
 th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border);vertical-align:top}
 th{color:var(--muted);font-weight:500}
 td{color:#d5deeb}
+.checkline{display:flex;align-items:flex-start;gap:9px;margin:13px 0;color:#aebdd2;font-size:11px;line-height:1.6}
+.checkline input{width:auto;margin-top:2px}
+.notice{background:#2b2416;border:1px solid #5b4926;color:#f0d99d;padding:12px;border-radius:7px;font-size:11px;line-height:1.6;margin:12px 0}
+.source-status{font-size:10px;color:var(--muted);margin-top:8px}
+.source-status.ok{color:var(--green)}
+.source-status.bad{color:var(--red)}
+.source-status.warn{color:var(--yellow)}
 .footer{border-top:1px solid var(--border);padding-top:17px;margin-top:30px;color:#637894;font-size:10px}
 @media(max-width:900px){.stats{grid-template-columns:1fr 1fr}}
 @media(max-width:650px){.layout{display:block}aside{width:100%}main{padding:22px 14px}.grid2,.grid3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
@@ -89,60 +97,76 @@ td{color:#d5deeb}
 <main>
 <div class="top">
  <div class="crumb">SOC Toolkit / Обнаружение угроз / Threat Hunting</div>
- <div class="status">● ЛОКАЛЬНАЯ БАЗА</div>
+ <div class="status">● PUBLIC API MODE</div>
 </div>
 <h1>Threat Hunting</h1>
-<p class="desc">Поиск индикаторов компрометации, исследование техник атак и библиотека запросов для проактивного поиска угроз.</p>
+<p class="desc">Исследование IOC, проверка публичных Threat Intelligence источников и библиотека hunting-запросов.</p>
 
 <div class="stats">
  <div class="stat"><strong id="iocCount">0</strong><span>IOC в демо-базе</span></div>
  <div class="stat"><strong id="queryCount">0</strong><span>Hunting-запросов</span></div>
  <div class="stat"><strong id="techCount">0</strong><span>Техник MITRE</span></div>
- <div class="stat"><strong>5</strong><span>Источников Threat Intel</span></div>
+ <div class="stat"><strong>2</strong><span>Публичных API-интеграции</span></div>
 </div>
 
 <div class="tabs">
- <button class="tab active" data-tab="ioc">IOC Search</button>
+ <button class="tab active" data-tab="ioc">IOC Investigation</button>
  <button class="tab" data-tab="queries">Hunting Queries</button>
  <button class="tab" data-tab="mitre">MITRE ATT&CK</button>
  <button class="tab" data-tab="intel">Threat Intelligence</button>
  <button class="tab" data-tab="collections">IOC Collections</button>
 </div>
 
-<!-- IOC SEARCH -->
+<!-- IOC INVESTIGATION -->
 <section class="view active" id="ioc">
  <div class="panel">
-  <h2>Поиск индикаторов компрометации</h2>
+  <h2>Единый поиск IOC</h2>
   <div class="field">
-   <label>IP / Domain / URL / Hash / Email</label>
-   <input id="iocSearch" placeholder="Например: 192.0.2.10 или example.com">
+   <label>Индикатор для исследования</label>
+   <input id="iocSearch" placeholder="IP, domain, URL, MD5, SHA1, SHA256">
   </div>
   <div class="grid2">
    <div class="field"><label>Тип индикатора</label>
     <select id="iocType">
-     <option value="all">Все типы</option><option>IP</option><option>Domain</option>
-     <option>URL</option><option>SHA256</option><option>MD5</option><option>Email</option>
+     <option value="auto">Автоопределение</option>
+     <option value="IP">IPv4</option>
+     <option value="Domain">Domain</option>
+     <option value="URL">URL</option>
+     <option value="MD5">MD5</option>
+     <option value="SHA1">SHA1</option>
+     <option value="SHA256">SHA256</option>
     </select>
    </div>
-   <div class="field"><label>Категория</label>
-    <select id="iocCategory">
-     <option value="all">Все категории</option>
-     <option value="malware">Malware</option>
-     <option value="phishing">Phishing</option>
-     <option value="c2">C2</option>
-     <option value="test">Test / Demo</option>
+   <div class="field"><label>Режим поиска</label>
+    <select id="lookupMode">
+     <option value="all">Все доступные публичные API</option>
+     <option value="api">Только API</option>
+     <option value="links">Только внешние источники</option>
     </select>
    </div>
+  </div>
+  <label class="checkline">
+   <input type="checkbox" id="consent">
+   <span>Я согласен отправить этот индикатор в выбранные внешние публичные сервисы. Понимаю, что запрос может быть записан провайдером.</span>
+  </label>
+  <div class="notice">
+   Не отправляйте сюда внутренние IP-адреса, закрытые домены, имена хостов, приватные URL и ещё не опубликованные IOC. Запросы к внешним источникам раскрывают им проверяемый индикатор.
   </div>
   <div class="actions">
-   <button class="primary" id="searchIoc">Найти IOC</button>
+   <button class="primary" id="searchIoc">Исследовать IOC</button>
    <button id="clearIoc">Очистить</button>
   </div>
-  <div class="hint">Поиск выполняется только по демонстрационному набору данных, встроенному в приложение. Это не проверка индикатора в интернете.</div>
+  <div class="hint">API работают напрямую из браузера. Если сторонний сервис запрещает CORS, интерфейс покажет ошибку подключения, а не будет выдавать её за отсутствие IOC.</div>
  </div>
+
  <div class="panel">
-  <h2>Результаты поиска</h2>
-  <div id="iocResults" class="empty">Введите индикатор для поиска.</div>
+  <h2>Результаты исследования</h2>
+  <div id="iocResults" class="empty">Введите индикатор и запустите исследование.</div>
+ </div>
+
+ <div class="panel">
+  <h2>Внешние источники для ручной проверки</h2>
+  <div id="externalResults" class="empty">Ссылки появятся после определения типа IOC.</div>
  </div>
 </section>
 
@@ -185,9 +209,9 @@ td{color:#d5deeb}
 <section class="view" id="intel">
  <div class="panel">
   <h2>Открытые источники Threat Intelligence</h2>
-  <p class="muted">Каталог публичных источников для получения индикаторов, информации об угрозах и сведений об уязвимостях.</p>
+  <p class="muted">Каталог публичных источников. Часть сервисов требует регистрации и API-ключа.</p>
   <div id="intelResults"></div>
-  <div class="hint">Перед автоматическим сбором данных проверьте условия использования, ограничения API, требования к авторизации и допустимость коммерческого применения.</div>
+  <div class="hint">Учитывайте условия использования, ограничения API и правила передачи данных.</div>
  </div>
 </section>
 
@@ -195,13 +219,13 @@ td{color:#d5deeb}
 <section class="view" id="collections">
  <div class="panel">
   <h2>IOC Collections</h2>
-  <p class="muted">Создавайте локальные коллекции индикаторов для расследований и тестовых сценариев. Данные сохраняются в LocalStorage браузера.</p>
+  <p class="muted">Локальные коллекции индикаторов для расследований. Данные хранятся в LocalStorage браузера.</p>
   <div class="grid2">
    <div class="field"><label>Название коллекции</label><input id="collectionName" placeholder="INC-2026-001 / Suspicious activity"></div>
    <div class="field"><label>Тип IOC</label>
     <select id="collectionType">
      <option>IP</option><option>Domain</option><option>URL</option>
-     <option>SHA256</option><option>MD5</option><option>Email</option>
+     <option>MD5</option><option>SHA1</option><option>SHA256</option><option>Email</option>
     </select>
    </div>
   </div>
@@ -220,36 +244,52 @@ td{color:#d5deeb}
  </div>
 </section>
 
-<div class="footer">SOC Toolkit · Threat Hunting v1.0 · Demo data only · Local processing</div>
+<div class="footer">SOC Toolkit · Threat Hunting v1.1 · Public API integrations · Local collections</div>
 </main>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
 
+/*
+ * API ADAPTER ARCHITECTURE
+ *
+ * Current mode:
+ *   CIRCL hashlookup
+ *   Cloudflare DNS over HTTPS
+ *
+ * Future Worker mode:
+ *   Replace provider functions with calls to a configured Worker endpoint.
+ *   Keep the same result shape: {provider,status,summary,data,url}
+ */
+const CONFIG={
+ mode:'public',
+ workerUrl:'',
+ timeout:12000
+};
+
 const demoIocs=[
- {value:'192.0.2.10',type:'IP',category:'test',name:'TEST-IP-001',description:'Документационный тестовый IP-адрес. Не является реальным C2.',source:'SOC Toolkit Demo',confidence:'N/A'},
- {value:'198.51.100.20',type:'IP',category:'test',name:'TEST-IP-002',description:'Документационный тестовый IP-адрес.',source:'SOC Toolkit Demo',confidence:'N/A'},
- {value:'203.0.113.15',type:'IP',category:'test',name:'TEST-IP-003',description:'Документационный тестовый IP-адрес.',source:'SOC Toolkit Demo',confidence:'N/A'},
- {value:'example.test',type:'Domain',category:'test',name:'TEST-DOMAIN-001',description:'Зарезервированный домен для документации и тестирования.',source:'SOC Toolkit Demo',confidence:'N/A'},
- {value:'malware.example.test',type:'Domain',category:'test',name:'TEST-DOMAIN-002',description:'Тестовый домен, не предназначенный для реального разрешения.',source:'SOC Toolkit Demo',confidence:'N/A'},
- {value:'https://example.test/download',type:'URL',category:'test',name:'TEST-URL-001',description:'Тестовый URL.',source:'SOC Toolkit Demo',confidence:'N/A'},
- {value:'0000000000000000000000000000000000000000000000000000000000000000',type:'SHA256',category:'test',name:'TEST-HASH-001',description:'Нулевой SHA256 для проверки интерфейса.',source:'SOC Toolkit Demo',confidence:'N/A'},
- {value:'00000000000000000000000000000000',type:'MD5',category:'test',name:'TEST-HASH-002',description:'Нулевой MD5 для проверки интерфейса.',source:'SOC Toolkit Demo',confidence:'N/A'},
- {value:'test@example.test',type:'Email',category:'test',name:'TEST-EMAIL-001',description:'Тестовый адрес электронной почты.',source:'SOC Toolkit Demo',confidence:'N/A'}
+ {value:'192.0.2.10',type:'IP',category:'test',name:'TEST-IP-001',description:'Документационный тестовый IP-адрес.',source:'SOC Toolkit Demo'},
+ {value:'198.51.100.20',type:'IP',category:'test',name:'TEST-IP-002',description:'Документационный тестовый IP-адрес.',source:'SOC Toolkit Demo'},
+ {value:'203.0.113.15',type:'IP',category:'test',name:'TEST-IP-003',description:'Документационный тестовый IP-адрес.',source:'SOC Toolkit Demo'},
+ {value:'example.test',type:'Domain',category:'test',name:'TEST-DOMAIN-001',description:'Зарезервированный домен для документации.',source:'SOC Toolkit Demo'},
+ {value:'malware.example.test',type:'Domain',category:'test',name:'TEST-DOMAIN-002',description:'Тестовый домен.',source:'SOC Toolkit Demo'},
+ {value:'https://example.test/download',type:'URL',category:'test',name:'TEST-URL-001',description:'Тестовый URL.',source:'SOC Toolkit Demo'},
+ {value:'0000000000000000000000000000000000000000000000000000000000000000',type:'SHA256',category:'test',name:'TEST-HASH-001',description:'Нулевой SHA256 для проверки интерфейса.',source:'SOC Toolkit Demo'},
+ {value:'00000000000000000000000000000000',type:'MD5',category:'test',name:'TEST-HASH-002',description:'Нулевой MD5 для проверки интерфейса.',source:'SOC Toolkit Demo'}
 ];
 
 const queries=[
- {name:'PowerShell EncodedCommand',platform:'Windows',category:'Execution',description:'Поиск запуска PowerShell с параметром EncodedCommand.',query:'SELECT * FROM process_events\nWHERE process_name LIKE \'%powershell%\'\nAND command_line LIKE \'%EncodedCommand%\';',note:'Требуется адаптация под схему SIEM.'},
- {name:'PowerShell DownloadString',platform:'PowerShell',category:'Execution',description:'Поиск потенциально подозрительного использования DownloadString.',query:'SELECT * FROM powershell_events\nWHERE script_block_text LIKE \'%DownloadString%\';',note:'Требуется включённое PowerShell Script Block Logging.'},
- {name:'Suspicious IEX usage',platform:'PowerShell',category:'Execution',description:'Поиск использования Invoke-Expression в блоках скриптов.',query:'SELECT * FROM powershell_events\nWHERE script_block_text LIKE \'%IEX%\';',note:'Возможны легитимные административные сценарии.'},
- {name:'Process spawned by Office',platform:'Sysmon',category:'Execution',description:'Поиск процессов, запущенных офисными приложениями.',query:'SELECT * FROM process_events\nWHERE parent_image LIKE \'%\\\\WINWORD.EXE\'\nOR parent_image LIKE \'%\\\\EXCEL.EXE\'\nOR parent_image LIKE \'%\\\\POWERPNT.EXE\';',note:'Поля зависят от источника событий.'},
- {name:'Suspicious rundll32',platform:'Windows',category:'Defense Evasion',description:'Поиск запуска rundll32 с потенциально подозрительными аргументами.',query:'SELECT * FROM process_events\nWHERE process_name LIKE \'%rundll32.exe%\'\nAND command_line LIKE \'%http%\';',note:'Это эвристика, а не подтверждение вредоносной активности.'},
- {name:'Certutil download',platform:'Windows',category:'Defense Evasion',description:'Поиск использования certutil с URL cache.',query:'SELECT * FROM process_events\nWHERE process_name LIKE \'%certutil.exe%\'\nAND command_line LIKE \'%-urlcache%\';',note:'Проверьте контекст запуска и пользователя.'},
- {name:'Multiple failed logons',platform:'Windows',category:'Credential Access',description:'Пример поиска большого числа неудачных входов.',query:'SELECT source_ip, target_user, COUNT(*) AS attempts\nFROM authentication_events\nWHERE event_id = 4625\nGROUP BY source_ip, target_user\nHAVING COUNT(*) >= 10;',note:'Порог и временное окно должны настраиваться в SIEM.'},
- {name:'New local user',platform:'Windows',category:'Persistence',description:'Поиск создания локальных учётных записей.',query:'SELECT * FROM windows_events\nWHERE event_id = 4720;',note:'Проверьте инициатора и согласованность с заявками.'},
- {name:'Linux suspicious shell',platform:'Linux',category:'Execution',description:'Пример поиска запуска shell с сетевыми утилитами.',query:'SELECT * FROM process_events\nWHERE process_name IN (\'bash\',\'sh\',\'zsh\')\nAND command_line LIKE \'%curl%\';',note:'Схема событий зависит от используемого агента.'},
- {name:'Linux privilege escalation',platform:'Linux',category:'Privilege Escalation',description:'Поиск использования sudo.',query:'SELECT * FROM process_events\nWHERE command_line LIKE \'sudo %\';',note:'Требуется контекст пользователя и команды.'}
+ {name:'PowerShell EncodedCommand',platform:'Windows',category:'Execution',description:'Поиск запуска PowerShell с параметром EncodedCommand.',query:"SELECT * FROM process_events\nWHERE process_name LIKE '%powershell%'\nAND command_line LIKE '%EncodedCommand%';",note:'Требуется адаптация под схему SIEM.'},
+ {name:'PowerShell DownloadString',platform:'PowerShell',category:'Execution',description:'Поиск потенциально подозрительного использования DownloadString.',query:"SELECT * FROM powershell_events\nWHERE script_block_text LIKE '%DownloadString%';",note:'Требуется включённое PowerShell Script Block Logging.'},
+ {name:'Suspicious IEX usage',platform:'PowerShell',category:'Execution',description:'Поиск использования Invoke-Expression в блоках скриптов.',query:"SELECT * FROM powershell_events\nWHERE script_block_text LIKE '%IEX%';",note:'Возможны легитимные административные сценарии.'},
+ {name:'Process spawned by Office',platform:'Sysmon',category:'Execution',description:'Поиск процессов, запущенных офисными приложениями.',query:"SELECT * FROM process_events\nWHERE parent_image LIKE '%\\WINWORD.EXE'\nOR parent_image LIKE '%\\EXCEL.EXE'\nOR parent_image LIKE '%\\POWERPNT.EXE';",note:'Поля зависят от источника событий.'},
+ {name:'Suspicious rundll32',platform:'Windows',category:'Defense Evasion',description:'Поиск запуска rundll32 с потенциально подозрительными аргументами.',query:"SELECT * FROM process_events\nWHERE process_name LIKE '%rundll32.exe%'\nAND command_line LIKE '%http%';",note:'Эвристика, а не подтверждение вредоносной активности.'},
+ {name:'Certutil download',platform:'Windows',category:'Defense Evasion',description:'Поиск использования certutil с URL cache.',query:"SELECT * FROM process_events\nWHERE process_name LIKE '%certutil.exe%'\nAND command_line LIKE '%-urlcache%';",note:'Проверьте контекст запуска и пользователя.'},
+ {name:'Multiple failed logons',platform:'Windows',category:'Credential Access',description:'Пример поиска большого числа неудачных входов.',query:"SELECT source_ip, target_user, COUNT(*) AS attempts\nFROM authentication_events\nWHERE event_id = 4625\nGROUP BY source_ip, target_user\nHAVING COUNT(*) >= 10;",note:'Порог и временное окно должны настраиваться в SIEM.'},
+ {name:'New local user',platform:'Windows',category:'Persistence',description:'Поиск создания локальных учётных записей.',query:"SELECT * FROM windows_events\nWHERE event_id = 4720;",note:'Проверьте инициатора и согласованность с заявками.'},
+ {name:'Linux suspicious shell',platform:'Linux',category:'Execution',description:'Пример поиска запуска shell с сетевыми утилитами.',query:"SELECT * FROM process_events\nWHERE process_name IN ('bash','sh','zsh')\nAND command_line LIKE '%curl%';",note:'Схема событий зависит от используемого агента.'},
+ {name:'Linux privilege escalation',platform:'Linux',category:'Privilege Escalation',description:'Поиск использования sudo.',query:"SELECT * FROM process_events\nWHERE command_line LIKE 'sudo %';",note:'Требуется контекст пользователя и команды.'}
 ];
 
 const techniques=[
@@ -271,11 +311,15 @@ const techniques=[
 ];
 
 const intelSources=[
- {name:'MITRE ATT&CK',type:'Knowledge Base',desc:'Матрица тактик, техник и процедур противника. Доступны STIX-данные.',url:'https://github.com/mitre-attack/attack-stix-data',tag:'ATT&CK'},
- {name:'CISA Known Exploited Vulnerabilities',type:'Vulnerability Intelligence',desc:'Каталог уязвимостей, которые эксплуатируются в реальных атаках.',url:'https://www.cisa.gov/known-exploited-vulnerabilities-catalog',tag:'KEV'},
- {name:'ThreatFox',type:'IOC Database',desc:'База индикаторов, связанных с вредоносной активностью. Учитывайте требования API и Fair Use.',url:'https://threatfox.abuse.ch/',tag:'IOC'},
- {name:'URLhaus',type:'Malicious URLs',desc:'Информация о URL, используемых для распространения вредоносного ПО.',url:'https://urlhaus.abuse.ch/',tag:'URL'},
- {name:'MalwareBazaar',type:'Malware Samples',desc:'Публичная база образцов вредоносного ПО и связанных метаданных.',url:'https://bazaar.abuse.ch/',tag:'Malware'}
+ {name:'CIRCL hashlookup',type:'Public API',desc:'Поиск MD5, SHA1 и SHA256 в базе известных файлов. Совпадение не является вердиктом о вредоносности.',url:'https://hashlookup.circl.lu/',tag:'No API key'},
+ {name:'Cloudflare DNS over HTTPS',type:'Public API',desc:'DNS A, AAAA, MX и PTR-запросы через DNS over HTTPS.',url:'https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/',tag:'No API key'},
+ {name:'ThreatFox',type:'IOC Database',desc:'Индикаторы, связанные с malware. API требует Auth-Key.',url:'https://threatfox.abuse.ch/',tag:'Auth-Key'},
+ {name:'URLhaus',type:'Malicious URLs',desc:'Информация о URL, используемых для распространения вредоносного ПО. API требует Auth-Key.',url:'https://urlhaus.abuse.ch/',tag:'Auth-Key'},
+ {name:'MalwareBazaar',type:'Malware Samples',desc:'База вредоносных образцов и связанных метаданных. API требует Auth-Key.',url:'https://bazaar.abuse.ch/',tag:'Auth-Key'},
+ {name:'AlienVault OTX',type:'Threat Intelligence',desc:'Threat Intelligence Pulses и связанные IOC. API использует ключ.',url:'https://otx.alienvault.com/',tag:'API key'},
+ {name:'VirusTotal',type:'Reputation',desc:'Репутация IP, доменов, URL и файлов. API использует ключ и имеет ограничения.',url:'https://www.virustotal.com/',tag:'API key'},
+ {name:'CISA KEV',type:'Vulnerability Intelligence',desc:'Каталог известных эксплуатируемых уязвимостей.',url:'https://www.cisa.gov/known-exploited-vulnerabilities-catalog',tag:'Public'},
+ {name:'MITRE ATT&CK STIX',type:'Knowledge Base',desc:'Открытые данные о тактиках, техниках и процедурах противника.',url:'https://github.com/mitre-attack/attack-stix-data',tag:'Public'}
 ];
 
 function escapeHtml(s){
@@ -287,33 +331,283 @@ function switchTab(name){
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 
-function renderIocs(){
- const q=$('iocSearch').value.trim().toLowerCase();
- const type=$('iocType').value;
- const cat=$('iocCategory').value;
- const results=demoIocs.filter(x=>
-  (!q||[x.value,x.name,x.description,x.source].join(' ').toLowerCase().includes(q))&&
-  (type==='all'||x.type===type)&&
-  (cat==='all'||x.category===cat)
- );
- $('iocResults').innerHTML=results.length?results.map(x=>`
- <div class="result">
-  <div class="result-title">${escapeHtml(x.value)}</div>
-  <div class="meta">
-   <span class="pill">${escapeHtml(x.type)}</span>
-   <span class="pill yellow">${escapeHtml(x.category)}</span>
-   <span class="pill">${escapeHtml(x.confidence)}</span>
-  </div>
-  <p class="muted">${escapeHtml(x.description)}</p>
-  <div class="hint">Источник: ${escapeHtml(x.source)} · ID: ${escapeHtml(x.name)}</div>
- </div>`).join(''):'<div class="empty">Совпадений не найдено в локальной демо-базе.</div>';
+function detectIOC(raw,requested='auto'){
+ const value=raw.trim();
+ if(requested!=='auto')return {type:requested,value};
+ if(/^https?:\/\//i.test(value))return {type:'URL',value};
+ if(/^[a-f0-9]{32}$/i.test(value))return {type:'MD5',value:value.toLowerCase()};
+ if(/^[a-f0-9]{40}$/i.test(value))return {type:'SHA1',value:value.toLowerCase()};
+ if(/^[a-f0-9]{64}$/i.test(value))return {type:'SHA256',value:value.toLowerCase()};
+ if(isIPv4(value))return {type:'IP',value};
+ return {type:'Domain',value:value.replace(/\.$/,'').toLowerCase()};
 }
-$('searchIoc').onclick=renderIocs;
-$('iocSearch').addEventListener('keydown',e=>{if(e.key==='Enter')renderIocs()});
-$('iocType').onchange=renderIocs;
-$('iocCategory').onchange=renderIocs;
-$('clearIoc').onclick=()=>{$('iocSearch').value='';$('iocType').value='all';$('iocCategory').value='all';$('iocResults').innerHTML='<div class="empty">Введите индикатор для поиска.</div>'};
+function isIPv4(value){
+ const parts=value.split('.');
+ return parts.length===4&&parts.every(p=>/^\d{1,3}$/.test(p)&&Number(p)>=0&&Number(p)<=255);
+}
+function isPrivateIPv4(ip){
+ const p=ip.split('.').map(Number);
+ return p[0]===10||p[0]===127||
+  (p[0]===172&&p[1]>=16&&p[1]<=31)||
+  (p[0]===192&&p[1]===168)||
+  (p[0]===169&&p[1]===254)||
+  p[0]===0||p[0]>=224;
+}
+function validateIOC(obj){
+ const v=obj.value;
+ if(!v)return 'Введите IOC.';
+ if(obj.type==='IP'&&!isIPv4(v))return 'В этой версии поддерживается IPv4. Проверьте формат адреса.';
+ if(obj.type==='Domain'&&!/^(?=.{1,253}$)(?!-)[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,63}$/i.test(v))return 'Проверьте формат домена.';
+ if(obj.type==='URL'){
+  try{
+   const u=new URL(v);
+   if(!['http:','https:'].includes(u.protocol))return 'Поддерживаются только HTTP и HTTPS URL.';
+  }catch{return 'Некорректный URL.'}
+ }
+ if(obj.type==='MD5'&&!/^[a-f0-9]{32}$/i.test(v))return 'MD5 должен содержать 32 hex-символа.';
+ if(obj.type==='SHA1'&&!/^[a-f0-9]{40}$/i.test(v))return 'SHA1 должен содержать 40 hex-символов.';
+ if(obj.type==='SHA256'&&!/^[a-f0-9]{64}$/i.test(v))return 'SHA256 должен содержать 64 hex-символа.';
+ return '';
+}
+function makeSourceLinks(obj){
+ const v=obj.value;
+ const encoded=encodeURIComponent(v);
+ const links=[];
+ links.push({name:'VirusTotal',url:'https://www.virustotal.com/gui/search/'+encoded,description:'Поиск индикатора в VirusTotal'});
+ links.push({name:'AlienVault OTX',url:'https://otx.alienvault.com/indicator/'+(
+  obj.type==='IP'?'ip':obj.type==='Domain'?'domain':obj.type==='URL'?'url':'file'
+ )+'/'+encoded,description:'Проверка связанных Pulses в OTX'});
+ if(obj.type==='IP'||obj.type==='Domain'||obj.type==='URL'){
+  links.push({name:'ThreatFox',url:'https://threatfox.abuse.ch/browse.php?search=ioc%3A'+encoded,description:'Поиск IOC в ThreatFox'});
+ }
+ if(obj.type==='URL'||obj.type==='Domain'){
+  links.push({name:'URLhaus',url:'https://urlhaus.abuse.ch/browse.php?search='+encoded,description:'Поиск URL и домена в URLhaus'});
+ }
+ if(['MD5','SHA1','SHA256'].includes(obj.type)){
+  links.push({name:'MalwareBazaar',url:'https://bazaar.abuse.ch/browse.php?search='+encoded,description:'Поиск хеша в MalwareBazaar'});
+  links.push({name:'CIRCL hashlookup',url:'https://hashlookup.circl.lu/lookup/'+obj.type.toLowerCase()+'/'+encoded,description:'Открыть прямой hash lookup'});
+ }
+ return links;
+}
 
+function resultCard(provider,status,summary,details='',kind='warn'){
+ const div=document.createElement('div');
+ div.className='result';
+ const cls=kind==='ok'?'green':kind==='bad'?'red':'yellow';
+ div.innerHTML=`
+ <div class="result-title">${escapeHtml(provider)}</div>
+ <div class="meta"><span class="pill ${cls}">${escapeHtml(status)}</span></div>
+ <div class="muted">${escapeHtml(summary)}</div>
+ ${details?'<pre>'+escapeHtml(details)+'</pre>':''}`;
+ return div;
+}
+function statusCard(provider,status,summary,kind='warn'){
+ return resultCard(provider,status,summary,'',kind);
+}
+async function fetchJSON(url,options={}){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),CONFIG.timeout);
+ try{
+  const response=await fetch(url,{...options,signal:controller.signal});
+  if(response.status===404)return {notFound:true};
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  return await response.json();
+ }finally{clearTimeout(timer)}
+}
+
+/* Provider adapter: CIRCL hashlookup */
+async function lookupHash(obj){
+ const endpoint='https://hashlookup.circl.lu/lookup/'+obj.type.toLowerCase()+'/'+encodeURIComponent(obj.value);
+ try{
+  const data=await fetchJSON(endpoint,{headers:{Accept:'application/json'}});
+  if(data.notFound)return {
+   provider:'CIRCL hashlookup',status:'NOT FOUND',
+   summary:'Хеш не найден в базе hashlookup. Это не означает, что файл безопасен.',
+   kind:'warn',data:null,url:endpoint
+  };
+  return {
+   provider:'CIRCL hashlookup',status:'MATCH',
+   summary:'Найдено описание файла в базе известных файлов. Совпадение не является вердиктом о безопасности.',
+   kind:'ok',data,
+   details:JSON.stringify(data,null,2),url:endpoint
+  };
+ }catch(e){
+  return {
+   provider:'CIRCL hashlookup',status:'ERROR',
+   summary:e.name==='AbortError'?'Превышено время ожидания.':'Ошибка API или браузерного CORS-подключения: '+e.message,
+   kind:'bad',data:null,url:endpoint
+  };
+ }
+}
+
+/* Provider adapter: Cloudflare DNS over HTTPS */
+async function dnsQuery(name,type){
+ const url='https://cloudflare-dns.com/dns-query?name='+encodeURIComponent(name)+'&type='+type;
+ return fetchJSON(url,{headers:{Accept:'application/dns-json'}});
+}
+async function lookupDNS(obj){
+ const isIP=obj.type==='IP';
+ let queriesToRun=[];
+ if(isIP){
+  if(!isIPv4(obj.value))return {
+   provider:'Cloudflare DNS',status:'NOT SUPPORTED',
+   summary:'PTR-поиск в этой версии реализован только для IPv4.',
+   kind:'warn',data:null
+  };
+  const reverse=obj.value.split('.').reverse().join('.')+'.in-addr.arpa';
+  queriesToRun=[{name:reverse,type:'PTR'}];
+ }else{
+  queriesToRun=[
+   {name:obj.value,type:'A'},
+   {name:obj.value,type:'AAAA'},
+   {name:obj.value,type:'MX'}
+  ];
+ }
+ try{
+  const results=await Promise.all(queriesToRun.map(async q=>{
+   const data=await dnsQuery(q.name,q.type);
+   const answers=(data.Answer||[]).map(x=>({
+    name:x.name,type:x.type,ttl:x.TTL,data:x.data
+   }));
+   return {query:q,answers,status:data.Status};
+  }));
+  const answers=results.flatMap(x=>x.answers);
+  if(!answers.length){
+   return {
+    provider:'Cloudflare DNS',status:'NO RECORDS',
+    summary:'DNS-ответы не найдены. Это не означает, что домен безопасен или не существует.',
+    kind:'warn',data:results
+   };
+  }
+  return {
+   provider:'Cloudflare DNS',status:'RECORDS FOUND',
+   summary:'Получены DNS-записи. DNS-разрешение не является оценкой репутации.',
+   kind:'ok',data:results,
+   details:results.map(r=>r.query.type+':\n'+(r.answers.length?r.answers.map(a=>a.data+' (TTL '+a.ttl+')').join('\n'):'Нет записей')).join('\n\n')
+  };
+ }catch(e){
+  return {
+   provider:'Cloudflare DNS',status:'ERROR',
+   summary:e.name==='AbortError'?'Превышено время ожидания.':'Ошибка DNS API или CORS: '+e.message,
+   kind:'bad',data:null
+  };
+ }
+}
+
+/* Future Worker adapter. Configure CONFIG.workerUrl when backend exists. */
+async function lookupViaWorker(obj){
+ if(!CONFIG.workerUrl)return null;
+ try{
+  const response=await fetch(CONFIG.workerUrl+'/lookup',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({type:obj.type,value:obj.value})
+  });
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  return await response.json();
+ }catch(e){
+  return {error:e.message};
+ }
+}
+
+function renderSourceLinks(obj){
+ const links=makeSourceLinks(obj);
+ $('externalResults').innerHTML=links.map(x=>`
+ <div class="item">
+  <h3>${escapeHtml(x.name)}</h3>
+  <p>${escapeHtml(x.description)}</p>
+  <a href="${x.url}" target="_blank" rel="noopener noreferrer">Открыть поиск ↗</a>
+ </div>`).join('');
+}
+function showLocalMatches(obj){
+ const matches=demoIocs.filter(x=>
+  x.value.toLowerCase()===obj.value.toLowerCase()||
+  x.name.toLowerCase()===obj.value.toLowerCase()
+ );
+ const box=document.createElement('div');
+ box.appendChild(resultCard('Локальная демо-база',matches.length?'MATCH':'NO MATCH',
+  matches.length?'Найдены совпадения в демонстрационной базе.':'Совпадений в демонстрационной базе нет.',
+  matches.map(x=>x.name+' | '+x.type+' | '+x.description).join('\n'),'warn'));
+ return box;
+}
+
+async function searchIOC(){
+ const raw=$('iocSearch').value.trim();
+ const obj=detectIOC(raw,$('iocType').value);
+ const error=validateIOC(obj);
+ const output=$('iocResults');
+ output.innerHTML='';
+ if(error){
+  output.appendChild(resultCard('Проверка ввода','INVALID',error,'','bad'));
+  return;
+ }
+ if(!raw){
+  output.innerHTML='<div class="empty">Введите IOC.</div>';return;
+ }
+ if(!$('consent').checked){
+  output.appendChild(resultCard('Передача данных','CONSENT REQUIRED',
+   'Подтвердите отправку IOC во внешние публичные источники.','', 'bad'));
+  return;
+ }
+ const mode=$('lookupMode').value;
+ const header=document.createElement('div');
+ header.className='result';
+ header.innerHTML='<div class="result-title">'+escapeHtml(obj.value)+'</div><div class="meta"><span class="pill">'+escapeHtml(obj.type)+'</span><span class="pill yellow">Внешняя проверка</span></div>';
+ output.appendChild(header);
+ renderSourceLinks(obj);
+ output.appendChild(showLocalMatches(obj));
+
+ if(obj.type==='IP'&&isPrivateIPv4(obj.value)){
+  output.appendChild(resultCard('Проверка адреса','PRIVATE / RESERVED',
+   'Адрес относится к частному или специальному IPv4-диапазону. Публичная репутация такого адреса может быть неприменима.',
+   'Не отправляйте внутренние адреса во внешние сервисы.','bad'));
+  return;
+ }
+ if(mode==='links'){
+  output.appendChild(resultCard('API-проверка','SKIPPED','Выбран режим только внешних ссылок.'));
+  return;
+ }
+
+ const apiJobs=[];
+ if(['MD5','SHA1','SHA256'].includes(obj.type)){
+  apiJobs.push(lookupHash(obj));
+ }
+ if(['IP','Domain'].includes(obj.type)){
+  apiJobs.push(lookupDNS(obj));
+ }
+ if(!apiJobs.length){
+  output.appendChild(resultCard('Публичные API','NO DIRECT API',
+   'Для этого типа индикатора прямой публичный API в текущей версии не подключён. Используйте внешние поисковые ссылки ниже.'));
+ }
+ if(!apiJobs.length)return;
+
+ const loading=document.createElement('div');
+ loading.className='result';
+ loading.textContent='Выполняются запросы к публичным API...';
+ output.appendChild(loading);
+
+ const results=await Promise.all(apiJobs);
+ loading.remove();
+ results.forEach(r=>{
+  output.appendChild(resultCard(r.provider,r.status,r.summary,r.details||'',r.kind));
+ });
+
+ const foot=document.createElement('div');
+ foot.className='hint';
+ foot.textContent='Результаты получены от внешних сервисов. Проверяйте контекст, дату обновления, источник и достоверность данных. Отсутствие совпадений не доказывает безопасность IOC.';
+ output.appendChild(foot);
+}
+$('searchIoc').onclick=searchIOC;
+$('iocSearch').addEventListener('keydown',e=>{if(e.key==='Enter')searchIOC()});
+$('clearIoc').onclick=()=>{
+ $('iocSearch').value='';
+ $('iocType').value='auto';
+ $('consent').checked=false;
+ $('iocResults').innerHTML='<div class="empty">Введите индикатор и запустите исследование.</div>';
+ $('externalResults').innerHTML='<div class="empty">Ссылки появятся после определения типа IOC.</div>';
+};
+
+/* Hunting queries */
 function renderQueries(){
  const q=$('querySearch').value.toLowerCase();
  const platform=$('queryPlatform').value;
@@ -321,7 +615,7 @@ function renderQueries(){
   (platform==='all'||x.platform===platform)&&
   [x.name,x.description,x.category,x.query].join(' ').toLowerCase().includes(q)
  );
- $('queryResults').innerHTML=results.length?results.map((x,i)=>`
+ $('queryResults').innerHTML=results.length?results.map(x=>`
  <div class="item">
   <h3>${escapeHtml(x.name)}</h3>
   <div class="meta"><span class="pill">${escapeHtml(x.platform)}</span><span class="pill">${escapeHtml(x.category)}</span></div>
@@ -338,6 +632,7 @@ window.copyQuery=async i=>{
 $('querySearch').oninput=renderQueries;
 $('queryPlatform').onchange=renderQueries;
 
+/* MITRE */
 function renderMitre(){
  const q=$('mitreSearch').value.toLowerCase();
  const tactic=$('mitreTactic').value;
@@ -350,22 +645,24 @@ function renderMitre(){
   <h3>${escapeHtml(x.id)} — ${escapeHtml(x.name)}</h3>
   <div class="meta"><span class="pill">${escapeHtml(x.tactic)}</span></div>
   <p>${escapeHtml(x.description)}</p>
-  <a href="${x.url}" target="_blank" rel="noopener">Открыть технику в MITRE ATT&CK ↗</a>
+  <a href="${x.url}" target="_blank" rel="noopener noreferrer">Открыть технику в MITRE ATT&CK ↗</a>
  </div>`).join(''):'<div class="empty">Техники не найдены.</div>';
 }
 $('mitreSearch').oninput=renderMitre;
 $('mitreTactic').onchange=renderMitre;
 
+/* Threat intelligence sources */
 function renderIntel(){
  $('intelResults').innerHTML=intelSources.map(x=>`
  <div class="item">
   <h3>${escapeHtml(x.name)}</h3>
-  <div class="meta"><span class="pill">${escapeHtml(x.type)}</span><span class="pill green">${escapeHtml(x.tag)}</span></div>
+  <div class="meta"><span class="pill">${escapeHtml(x.type)}</span><span class="pill yellow">${escapeHtml(x.tag)}</span></div>
   <p>${escapeHtml(x.desc)}</p>
-  <a href="${x.url}" target="_blank" rel="noopener">Открыть источник ↗</a>
+  <a href="${x.url}" target="_blank" rel="noopener noreferrer">Открыть источник ↗</a>
  </div>`).join('');
 }
 
+/* Local IOC collections */
 function getCollection(){
  try{return JSON.parse(localStorage.getItem('socToolkitIocs')||'[]')}
  catch{return []}
@@ -422,6 +719,7 @@ $('importFile').onchange=async()=>{
  $('importFile').value='';
 };
 
+/* Init */
 $('iocCount').textContent=demoIocs.length;
 $('queryCount').textContent=queries.length;
 $('techCount').textContent=techniques.length;
