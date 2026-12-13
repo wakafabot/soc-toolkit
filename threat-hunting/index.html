@@ -1,0 +1,434 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Threat Hunting | SOC Toolkit</title>
+<style>
+:root{
+ --bg:#0b1120;--side:#101a2d;--panel:#121e32;--border:#263751;
+ --text:#e5eaf3;--muted:#91a1b9;--blue:#69baff;--green:#6bd6a1;
+ --red:#ff8585;--yellow:#f4c66b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,"Segoe UI",Arial,sans-serif}
+.layout{display:flex;min-height:100vh}
+aside{width:240px;flex-shrink:0;background:var(--side);border-right:1px solid var(--border);padding:25px 18px}
+.logo{font-size:21px;font-weight:800}.logo span{color:var(--blue)}
+.sub{font-size:9px;color:var(--muted);letter-spacing:1px;margin:6px 0 38px}
+.nav-label{font-size:10px;color:#71839e;margin:23px 0 10px;text-transform:uppercase}
+.nav{display:block;text-decoration:none;color:#b7c4d9;padding:11px;border-radius:7px;margin-bottom:5px;font-size:13px}
+.nav.active,.nav:hover{background:#1c3150;color:var(--blue)}
+main{flex:1;min-width:0;padding:30px 35px;max-width:1750px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.crumb,.muted{color:var(--muted);font-size:12px}
+.status{color:var(--green);font-size:11px}
+h1{font-size:27px;margin:0 0 9px}
+.desc{color:var(--muted);line-height:1.7;font-size:13px;margin:0 0 24px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px}
+.tab{padding:10px 15px;border-radius:7px;background:#111d30;color:#aebdd2}
+.tab.active{background:#1c3150;color:var(--blue);border-color:#3a638b}
+.view{display:none}.view.active{display:block}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:20px;margin-bottom:16px}
+.panel h2{font-size:15px;margin:0 0 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.field{margin-bottom:14px}
+label{display:block;color:#aebdd2;font-size:11px;margin-bottom:7px}
+input,select,textarea{width:100%;background:#0b1527;color:var(--text);border:1px solid #30435f;border-radius:6px;padding:10px;outline:none;font:inherit;font-size:12px}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{min-height:85px;resize:vertical;line-height:1.5}
+button{background:#1a2a43;color:#dce8f8;border:1px solid #30435f;border-radius:6px;padding:10px 13px;cursor:pointer;font-size:12px}
+button:hover{border-color:var(--blue)}
+.primary{background:#2368a4;border-color:#398bd2;color:white}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:#111d30;border:1px solid var(--border);border-radius:9px;padding:15px}
+.stat strong{display:block;font-size:23px;color:var(--blue);margin-bottom:5px}
+.stat span{font-size:10px;color:var(--muted)}
+.result{background:#0e192b;border:1px solid #2a3c56;border-radius:8px;padding:14px;margin-top:10px}
+.result-title{font-size:13px;font-weight:700;margin-bottom:8px}
+.meta{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.pill{display:inline-block;background:#1a2a43;color:var(--blue);padding:5px 8px;border-radius:5px;font-size:10px}
+.pill.red{color:var(--red)}.pill.yellow{color:var(--yellow)}.pill.green{color:var(--green)}
+pre{margin:10px 0;background:#08111f;border:1px solid var(--border);border-radius:7px;padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#b8d5f3;font:12px/1.7 Consolas,monospace}
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:12px}
+.item{background:#0e192b;border:1px solid #2a3c56;border-radius:8px;padding:14px;margin-bottom:10px}
+.item h3{font-size:13px;margin:0 0 8px}
+.item p{font-size:11px;line-height:1.6;color:var(--muted);margin:7px 0}
+.item a{color:var(--blue);font-size:11px;text-decoration:none}
+.item a:hover{text-decoration:underline}
+.hint{font-size:10px;color:#71839e;line-height:1.6;margin-top:8px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted);font-weight:500}
+td{color:#d5deeb}
+.footer{border-top:1px solid var(--border);padding-top:17px;margin-top:30px;color:#637894;font-size:10px}
+@media(max-width:900px){.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.layout{display:block}aside{width:100%}main{padding:22px 14px}.grid2,.grid3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+ <div class="logo">◈ SOC <span>Toolkit</span></div>
+ <div class="sub">SECURITY OPERATIONS WORKSPACE</div>
+ <div class="nav-label">Рабочее пространство</div>
+ <a class="nav" href="../">⌂ Главная</a>
+ <div class="nav-label">Обнаружение и реагирование</div>
+ <a class="nav" href="../sigma-builder/">⌘ Конструктор Sigma</a>
+ <a class="nav" href="../incident-report/">▤ Отчёты об инцидентах</a>
+ <a class="nav active" href="./">⌖ Threat Hunting</a>
+ <div class="nav-label">Ресурсы</div>
+ <a class="nav" href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&CK ↗</a>
+ <a class="nav" href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA KEV ↗</a>
+</aside>
+
+<main>
+<div class="top">
+ <div class="crumb">SOC Toolkit / Обнаружение угроз / Threat Hunting</div>
+ <div class="status">● ЛОКАЛЬНАЯ БАЗА</div>
+</div>
+<h1>Threat Hunting</h1>
+<p class="desc">Поиск индикаторов компрометации, исследование техник атак и библиотека запросов для проактивного поиска угроз.</p>
+
+<div class="stats">
+ <div class="stat"><strong id="iocCount">0</strong><span>IOC в демо-базе</span></div>
+ <div class="stat"><strong id="queryCount">0</strong><span>Hunting-запросов</span></div>
+ <div class="stat"><strong id="techCount">0</strong><span>Техник MITRE</span></div>
+ <div class="stat"><strong>5</strong><span>Источников Threat Intel</span></div>
+</div>
+
+<div class="tabs">
+ <button class="tab active" data-tab="ioc">IOC Search</button>
+ <button class="tab" data-tab="queries">Hunting Queries</button>
+ <button class="tab" data-tab="mitre">MITRE ATT&CK</button>
+ <button class="tab" data-tab="intel">Threat Intelligence</button>
+ <button class="tab" data-tab="collections">IOC Collections</button>
+</div>
+
+<!-- IOC SEARCH -->
+<section class="view active" id="ioc">
+ <div class="panel">
+  <h2>Поиск индикаторов компрометации</h2>
+  <div class="field">
+   <label>IP / Domain / URL / Hash / Email</label>
+   <input id="iocSearch" placeholder="Например: 192.0.2.10 или example.com">
+  </div>
+  <div class="grid2">
+   <div class="field"><label>Тип индикатора</label>
+    <select id="iocType">
+     <option value="all">Все типы</option><option>IP</option><option>Domain</option>
+     <option>URL</option><option>SHA256</option><option>MD5</option><option>Email</option>
+    </select>
+   </div>
+   <div class="field"><label>Категория</label>
+    <select id="iocCategory">
+     <option value="all">Все категории</option>
+     <option value="malware">Malware</option>
+     <option value="phishing">Phishing</option>
+     <option value="c2">C2</option>
+     <option value="test">Test / Demo</option>
+    </select>
+   </div>
+  </div>
+  <div class="actions">
+   <button class="primary" id="searchIoc">Найти IOC</button>
+   <button id="clearIoc">Очистить</button>
+  </div>
+  <div class="hint">Поиск выполняется только по демонстрационному набору данных, встроенному в приложение. Это не проверка индикатора в интернете.</div>
+ </div>
+ <div class="panel">
+  <h2>Результаты поиска</h2>
+  <div id="iocResults" class="empty">Введите индикатор для поиска.</div>
+ </div>
+</section>
+
+<!-- HUNTING QUERIES -->
+<section class="view" id="queries">
+ <div class="panel">
+  <h2>Библиотека Hunting Queries</h2>
+  <div class="grid2">
+   <div class="field"><label>Поиск по названию или описанию</label><input id="querySearch" placeholder="PowerShell, encoded, login..."></div>
+   <div class="field"><label>Платформа</label>
+    <select id="queryPlatform">
+     <option value="all">Все платформы</option>
+     <option>Windows</option><option>Sysmon</option><option>PowerShell</option><option>Linux</option>
+    </select>
+   </div>
+  </div>
+  <div id="queryResults"></div>
+ </div>
+</section>
+
+<!-- MITRE -->
+<section class="view" id="mitre">
+ <div class="panel">
+  <h2>MITRE ATT&CK Explorer</h2>
+  <div class="field"><label>Поиск по ID, названию или тактике</label><input id="mitreSearch" placeholder="T1059, PowerShell, Execution..."></div>
+  <div class="field"><label>Тактика</label>
+   <select id="mitreTactic">
+    <option value="all">Все тактики</option>
+    <option>Execution</option><option>Persistence</option><option>Privilege Escalation</option>
+    <option>Defense Evasion</option><option>Credential Access</option>
+    <option>Discovery</option><option>Command and Control</option>
+    <option>Exfiltration</option><option>Initial Access</option>
+   </select>
+  </div>
+  <div id="mitreResults"></div>
+ </div>
+</section>
+
+<!-- THREAT INTEL -->
+<section class="view" id="intel">
+ <div class="panel">
+  <h2>Открытые источники Threat Intelligence</h2>
+  <p class="muted">Каталог публичных источников для получения индикаторов, информации об угрозах и сведений об уязвимостях.</p>
+  <div id="intelResults"></div>
+  <div class="hint">Перед автоматическим сбором данных проверьте условия использования, ограничения API, требования к авторизации и допустимость коммерческого применения.</div>
+ </div>
+</section>
+
+<!-- COLLECTIONS -->
+<section class="view" id="collections">
+ <div class="panel">
+  <h2>IOC Collections</h2>
+  <p class="muted">Создавайте локальные коллекции индикаторов для расследований и тестовых сценариев. Данные сохраняются в LocalStorage браузера.</p>
+  <div class="grid2">
+   <div class="field"><label>Название коллекции</label><input id="collectionName" placeholder="INC-2026-001 / Suspicious activity"></div>
+   <div class="field"><label>Тип IOC</label>
+    <select id="collectionType">
+     <option>IP</option><option>Domain</option><option>URL</option>
+     <option>SHA256</option><option>MD5</option><option>Email</option>
+    </select>
+   </div>
+  </div>
+  <div class="field"><label>Значение IOC</label><input id="collectionValue" placeholder="192.0.2.10"></div>
+  <div class="field"><label>Комментарий</label><input id="collectionComment" placeholder="Описание, источник, контекст..."></div>
+  <div class="actions">
+   <button class="primary" id="addCollection">+ Добавить IOC</button>
+   <button id="exportCollection">Экспорт JSON</button>
+   <button id="importCollection">Импорт JSON</button>
+   <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>Мои коллекции</h2>
+  <div id="collectionResults"></div>
+ </div>
+</section>
+
+<div class="footer">SOC Toolkit · Threat Hunting v1.0 · Demo data only · Local processing</div>
+</main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const demoIocs=[
+ {value:'192.0.2.10',type:'IP',category:'test',name:'TEST-IP-001',description:'Документационный тестовый IP-адрес. Не является реальным C2.',source:'SOC Toolkit Demo',confidence:'N/A'},
+ {value:'198.51.100.20',type:'IP',category:'test',name:'TEST-IP-002',description:'Документационный тестовый IP-адрес.',source:'SOC Toolkit Demo',confidence:'N/A'},
+ {value:'203.0.113.15',type:'IP',category:'test',name:'TEST-IP-003',description:'Документационный тестовый IP-адрес.',source:'SOC Toolkit Demo',confidence:'N/A'},
+ {value:'example.test',type:'Domain',category:'test',name:'TEST-DOMAIN-001',description:'Зарезервированный домен для документации и тестирования.',source:'SOC Toolkit Demo',confidence:'N/A'},
+ {value:'malware.example.test',type:'Domain',category:'test',name:'TEST-DOMAIN-002',description:'Тестовый домен, не предназначенный для реального разрешения.',source:'SOC Toolkit Demo',confidence:'N/A'},
+ {value:'https://example.test/download',type:'URL',category:'test',name:'TEST-URL-001',description:'Тестовый URL.',source:'SOC Toolkit Demo',confidence:'N/A'},
+ {value:'0000000000000000000000000000000000000000000000000000000000000000',type:'SHA256',category:'test',name:'TEST-HASH-001',description:'Нулевой SHA256 для проверки интерфейса.',source:'SOC Toolkit Demo',confidence:'N/A'},
+ {value:'00000000000000000000000000000000',type:'MD5',category:'test',name:'TEST-HASH-002',description:'Нулевой MD5 для проверки интерфейса.',source:'SOC Toolkit Demo',confidence:'N/A'},
+ {value:'test@example.test',type:'Email',category:'test',name:'TEST-EMAIL-001',description:'Тестовый адрес электронной почты.',source:'SOC Toolkit Demo',confidence:'N/A'}
+];
+
+const queries=[
+ {name:'PowerShell EncodedCommand',platform:'Windows',category:'Execution',description:'Поиск запуска PowerShell с параметром EncodedCommand.',query:'SELECT * FROM process_events\nWHERE process_name LIKE \'%powershell%\'\nAND command_line LIKE \'%EncodedCommand%\';',note:'Требуется адаптация под схему SIEM.'},
+ {name:'PowerShell DownloadString',platform:'PowerShell',category:'Execution',description:'Поиск потенциально подозрительного использования DownloadString.',query:'SELECT * FROM powershell_events\nWHERE script_block_text LIKE \'%DownloadString%\';',note:'Требуется включённое PowerShell Script Block Logging.'},
+ {name:'Suspicious IEX usage',platform:'PowerShell',category:'Execution',description:'Поиск использования Invoke-Expression в блоках скриптов.',query:'SELECT * FROM powershell_events\nWHERE script_block_text LIKE \'%IEX%\';',note:'Возможны легитимные административные сценарии.'},
+ {name:'Process spawned by Office',platform:'Sysmon',category:'Execution',description:'Поиск процессов, запущенных офисными приложениями.',query:'SELECT * FROM process_events\nWHERE parent_image LIKE \'%\\\\WINWORD.EXE\'\nOR parent_image LIKE \'%\\\\EXCEL.EXE\'\nOR parent_image LIKE \'%\\\\POWERPNT.EXE\';',note:'Поля зависят от источника событий.'},
+ {name:'Suspicious rundll32',platform:'Windows',category:'Defense Evasion',description:'Поиск запуска rundll32 с потенциально подозрительными аргументами.',query:'SELECT * FROM process_events\nWHERE process_name LIKE \'%rundll32.exe%\'\nAND command_line LIKE \'%http%\';',note:'Это эвристика, а не подтверждение вредоносной активности.'},
+ {name:'Certutil download',platform:'Windows',category:'Defense Evasion',description:'Поиск использования certutil с URL cache.',query:'SELECT * FROM process_events\nWHERE process_name LIKE \'%certutil.exe%\'\nAND command_line LIKE \'%-urlcache%\';',note:'Проверьте контекст запуска и пользователя.'},
+ {name:'Multiple failed logons',platform:'Windows',category:'Credential Access',description:'Пример поиска большого числа неудачных входов.',query:'SELECT source_ip, target_user, COUNT(*) AS attempts\nFROM authentication_events\nWHERE event_id = 4625\nGROUP BY source_ip, target_user\nHAVING COUNT(*) >= 10;',note:'Порог и временное окно должны настраиваться в SIEM.'},
+ {name:'New local user',platform:'Windows',category:'Persistence',description:'Поиск создания локальных учётных записей.',query:'SELECT * FROM windows_events\nWHERE event_id = 4720;',note:'Проверьте инициатора и согласованность с заявками.'},
+ {name:'Linux suspicious shell',platform:'Linux',category:'Execution',description:'Пример поиска запуска shell с сетевыми утилитами.',query:'SELECT * FROM process_events\nWHERE process_name IN (\'bash\',\'sh\',\'zsh\')\nAND command_line LIKE \'%curl%\';',note:'Схема событий зависит от используемого агента.'},
+ {name:'Linux privilege escalation',platform:'Linux',category:'Privilege Escalation',description:'Поиск использования sudo.',query:'SELECT * FROM process_events\nWHERE command_line LIKE \'sudo %\';',note:'Требуется контекст пользователя и команды.'}
+];
+
+const techniques=[
+ {id:'T1059',name:'Command and Scripting Interpreter',tactic:'Execution',description:'Использование командных интерпретаторов и языков сценариев.',url:'https://attack.mitre.org/techniques/T1059/'},
+ {id:'T1059.001',name:'PowerShell',tactic:'Execution',description:'Использование PowerShell для выполнения команд и скриптов.',url:'https://attack.mitre.org/techniques/T1059/001/'},
+ {id:'T1059.003',name:'Windows Command Shell',tactic:'Execution',description:'Использование Windows command shell.',url:'https://attack.mitre.org/techniques/T1059/003/'},
+ {id:'T1053',name:'Scheduled Task/Job',tactic:'Execution',description:'Использование планировщика задач и механизмов заданий.',url:'https://attack.mitre.org/techniques/T1053/'},
+ {id:'T1078',name:'Valid Accounts',tactic:'Initial Access',description:'Использование действительных учётных записей.',url:'https://attack.mitre.org/techniques/T1078/'},
+ {id:'T1110',name:'Brute Force',tactic:'Credential Access',description:'Попытки подбора учётных данных.',url:'https://attack.mitre.org/techniques/T1110/'},
+ {id:'T1003',name:'OS Credential Dumping',tactic:'Credential Access',description:'Получение учётных данных из операционной системы.',url:'https://attack.mitre.org/techniques/T1003/'},
+ {id:'T1021',name:'Remote Services',tactic:'Lateral Movement',description:'Использование удалённых сервисов для перемещения.',url:'https://attack.mitre.org/techniques/T1021/'},
+ {id:'T1055',name:'Process Injection',tactic:'Defense Evasion',description:'Внедрение кода в процессы.',url:'https://attack.mitre.org/techniques/T1055/'},
+ {id:'T1218',name:'System Binary Proxy Execution',tactic:'Defense Evasion',description:'Использование доверенных системных бинарных файлов для выполнения кода.',url:'https://attack.mitre.org/techniques/T1218/'},
+ {id:'T1082',name:'System Information Discovery',tactic:'Discovery',description:'Сбор сведений об операционной системе.',url:'https://attack.mitre.org/techniques/T1082/'},
+ {id:'T1087',name:'Account Discovery',tactic:'Discovery',description:'Поиск информации об учётных записях.',url:'https://attack.mitre.org/techniques/T1087/'},
+ {id:'T1105',name:'Ingress Tool Transfer',tactic:'Command and Control',description:'Передача инструментов в целевую среду.',url:'https://attack.mitre.org/techniques/T1105/'},
+ {id:'T1041',name:'Exfiltration Over C2 Channel',tactic:'Exfiltration',description:'Вывод данных через канал управления.',url:'https://attack.mitre.org/techniques/T1041/'},
+ {id:'T1566',name:'Phishing',tactic:'Initial Access',description:'Фишинговые сообщения и вложения.',url:'https://attack.mitre.org/techniques/T1566/'}
+];
+
+const intelSources=[
+ {name:'MITRE ATT&CK',type:'Knowledge Base',desc:'Матрица тактик, техник и процедур противника. Доступны STIX-данные.',url:'https://github.com/mitre-attack/attack-stix-data',tag:'ATT&CK'},
+ {name:'CISA Known Exploited Vulnerabilities',type:'Vulnerability Intelligence',desc:'Каталог уязвимостей, которые эксплуатируются в реальных атаках.',url:'https://www.cisa.gov/known-exploited-vulnerabilities-catalog',tag:'KEV'},
+ {name:'ThreatFox',type:'IOC Database',desc:'База индикаторов, связанных с вредоносной активностью. Учитывайте требования API и Fair Use.',url:'https://threatfox.abuse.ch/',tag:'IOC'},
+ {name:'URLhaus',type:'Malicious URLs',desc:'Информация о URL, используемых для распространения вредоносного ПО.',url:'https://urlhaus.abuse.ch/',tag:'URL'},
+ {name:'MalwareBazaar',type:'Malware Samples',desc:'Публичная база образцов вредоносного ПО и связанных метаданных.',url:'https://bazaar.abuse.ch/',tag:'Malware'}
+];
+
+function escapeHtml(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function switchTab(name){
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===name));
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+
+function renderIocs(){
+ const q=$('iocSearch').value.trim().toLowerCase();
+ const type=$('iocType').value;
+ const cat=$('iocCategory').value;
+ const results=demoIocs.filter(x=>
+  (!q||[x.value,x.name,x.description,x.source].join(' ').toLowerCase().includes(q))&&
+  (type==='all'||x.type===type)&&
+  (cat==='all'||x.category===cat)
+ );
+ $('iocResults').innerHTML=results.length?results.map(x=>`
+ <div class="result">
+  <div class="result-title">${escapeHtml(x.value)}</div>
+  <div class="meta">
+   <span class="pill">${escapeHtml(x.type)}</span>
+   <span class="pill yellow">${escapeHtml(x.category)}</span>
+   <span class="pill">${escapeHtml(x.confidence)}</span>
+  </div>
+  <p class="muted">${escapeHtml(x.description)}</p>
+  <div class="hint">Источник: ${escapeHtml(x.source)} · ID: ${escapeHtml(x.name)}</div>
+ </div>`).join(''):'<div class="empty">Совпадений не найдено в локальной демо-базе.</div>';
+}
+$('searchIoc').onclick=renderIocs;
+$('iocSearch').addEventListener('keydown',e=>{if(e.key==='Enter')renderIocs()});
+$('iocType').onchange=renderIocs;
+$('iocCategory').onchange=renderIocs;
+$('clearIoc').onclick=()=>{$('iocSearch').value='';$('iocType').value='all';$('iocCategory').value='all';$('iocResults').innerHTML='<div class="empty">Введите индикатор для поиска.</div>'};
+
+function renderQueries(){
+ const q=$('querySearch').value.toLowerCase();
+ const platform=$('queryPlatform').value;
+ const results=queries.filter(x=>
+  (platform==='all'||x.platform===platform)&&
+  [x.name,x.description,x.category,x.query].join(' ').toLowerCase().includes(q)
+ );
+ $('queryResults').innerHTML=results.length?results.map((x,i)=>`
+ <div class="item">
+  <h3>${escapeHtml(x.name)}</h3>
+  <div class="meta"><span class="pill">${escapeHtml(x.platform)}</span><span class="pill">${escapeHtml(x.category)}</span></div>
+  <p>${escapeHtml(x.description)}</p>
+  <pre>${escapeHtml(x.query)}</pre>
+  <div class="hint">${escapeHtml(x.note)}</div>
+  <div class="actions"><button onclick="copyQuery(${queries.indexOf(x)})">Копировать запрос</button></div>
+ </div>`).join(''):'<div class="empty">Запросы не найдены.</div>';
+}
+window.copyQuery=async i=>{
+ try{await navigator.clipboard.writeText(queries[i].query);alert('Запрос скопирован.');}
+ catch{alert('Не удалось скопировать запрос.');}
+};
+$('querySearch').oninput=renderQueries;
+$('queryPlatform').onchange=renderQueries;
+
+function renderMitre(){
+ const q=$('mitreSearch').value.toLowerCase();
+ const tactic=$('mitreTactic').value;
+ const results=techniques.filter(x=>
+  (tactic==='all'||x.tactic===tactic)&&
+  [x.id,x.name,x.tactic,x.description].join(' ').toLowerCase().includes(q)
+ );
+ $('mitreResults').innerHTML=results.length?results.map(x=>`
+ <div class="item">
+  <h3>${escapeHtml(x.id)} — ${escapeHtml(x.name)}</h3>
+  <div class="meta"><span class="pill">${escapeHtml(x.tactic)}</span></div>
+  <p>${escapeHtml(x.description)}</p>
+  <a href="${x.url}" target="_blank" rel="noopener">Открыть технику в MITRE ATT&CK ↗</a>
+ </div>`).join(''):'<div class="empty">Техники не найдены.</div>';
+}
+$('mitreSearch').oninput=renderMitre;
+$('mitreTactic').onchange=renderMitre;
+
+function renderIntel(){
+ $('intelResults').innerHTML=intelSources.map(x=>`
+ <div class="item">
+  <h3>${escapeHtml(x.name)}</h3>
+  <div class="meta"><span class="pill">${escapeHtml(x.type)}</span><span class="pill green">${escapeHtml(x.tag)}</span></div>
+  <p>${escapeHtml(x.desc)}</p>
+  <a href="${x.url}" target="_blank" rel="noopener">Открыть источник ↗</a>
+ </div>`).join('');
+}
+
+function getCollection(){
+ try{return JSON.parse(localStorage.getItem('socToolkitIocs')||'[]')}
+ catch{return []}
+}
+function saveCollection(data){
+ localStorage.setItem('socToolkitIocs',JSON.stringify(data));
+ renderCollection();
+}
+function renderCollection(){
+ const data=getCollection();
+ $('collectionResults').innerHTML=data.length?`
+ <div class="table-wrap"><table>
+ <thead><tr><th>Тип</th><th>Значение</th><th>Комментарий</th><th>Коллекция</th><th></th></tr></thead>
+ <tbody>${data.map((x,i)=>`
+ <tr><td>${escapeHtml(x.type)}</td><td>${escapeHtml(x.value)}</td>
+ <td>${escapeHtml(x.comment)}</td><td>${escapeHtml(x.name)}</td>
+ <td><button onclick="deleteIoc(${i})">Удалить</button></td></tr>`).join('')}</tbody>
+ </table></div>`:'<div class="empty">Коллекция пока пуста. Добавьте первый IOC.</div>';
+}
+window.deleteIoc=i=>{
+ const data=getCollection();data.splice(i,1);saveCollection(data);
+};
+$('addCollection').onclick=()=>{
+ const name=$('collectionName').value.trim();
+ const value=$('collectionValue').value.trim();
+ if(!name||!value){alert('Укажите название коллекции и значение IOC.');return}
+ const data=getCollection();
+ data.push({
+  name,type:$('collectionType').value,value,
+  comment:$('collectionComment').value.trim(),
+  addedAt:new Date().toISOString()
+ });
+ saveCollection(data);
+ $('collectionValue').value='';$('collectionComment').value='';
+};
+$('exportCollection').onclick=()=>{
+ const data=getCollection();
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download='soc-toolkit-ioc-collection.json';a.click();
+ URL.revokeObjectURL(url);
+};
+$('importCollection').onclick=()=>$('importFile').click();
+$('importFile').onchange=async()=>{
+ const file=$('importFile').files[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(!Array.isArray(data)||!data.every(x=>x&&typeof x.value==='string'&&typeof x.type==='string')){
+   throw new Error('Invalid collection');
+  }
+  saveCollection([...getCollection(),...data]);
+  alert('Коллекция импортирована.');
+ }catch{alert('Не удалось импортировать JSON. Проверьте структуру файла.')}
+ $('importFile').value='';
+};
+
+$('iocCount').textContent=demoIocs.length;
+$('queryCount').textContent=queries.length;
+$('techCount').textContent=techniques.length;
+renderQueries();
+renderMitre();
+renderIntel();
+renderCollection();
+</script>
+</body>
+</html>
