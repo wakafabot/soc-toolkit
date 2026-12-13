@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Incident Report Generator | SOC Toolkit</title>
+<style>
+:root{
+ --bg:#0b1120;--side:#101a2d;--panel:#121e32;--border:#263751;
+ --text:#e5eaf3;--muted:#91a1b9;--blue:#69baff;--green:#6bd6a1;
+ --red:#ff8585;--yellow:#f4c66b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,"Segoe UI",Arial,sans-serif}
+.layout{display:flex;min-height:100vh}
+aside{width:240px;flex-shrink:0;background:var(--side);border-right:1px solid var(--border);padding:25px 18px}
+.logo{font-size:21px;font-weight:800}.logo span{color:var(--blue)}
+.sub{font-size:9px;color:var(--muted);letter-spacing:1px;margin:6px 0 38px}
+.nav-label{font-size:10px;color:#71839e;margin:23px 0 10px;text-transform:uppercase}
+.nav{display:block;text-decoration:none;color:#b7c4d9;padding:11px;border-radius:7px;margin-bottom:5px;font-size:13px}
+.nav.active,.nav:hover{background:#1c3150;color:var(--blue)}
+main{flex:1;min-width:0;padding:30px 35px;max-width:1750px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.crumb,.muted{color:var(--muted);font-size:12px}
+.status{color:var(--green);font-size:11px}
+h1{font-size:27px;margin:0 0 9px}
+.desc{color:var(--muted);line-height:1.7;font-size:13px;margin:0 0 24px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:20px;margin-bottom:16px}
+.panel h2{font-size:15px;margin:0 0 18px}
+.section-number{color:var(--blue);font-size:10px;margin-right:7px}
+.field{margin-bottom:14px}
+label{display:block;color:#aebdd2;font-size:11px;margin-bottom:7px}
+input,select,textarea{width:100%;background:#0b1527;color:var(--text);border:1px solid #30435f;border-radius:6px;padding:10px;outline:none;font:inherit;font-size:12px}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{min-height:75px;resize:vertical;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+button{background:#1a2a43;color:#dce8f8;border:1px solid #30435f;border-radius:6px;padding:10px 13px;cursor:pointer;font-size:12px}
+button:hover{border-color:var(--blue)}
+.primary{background:#2368a4;border-color:#398bd2;color:white}
+.danger{color:#ff9292}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.entry{background:#0e192b;border:1px solid #2a3c56;border-radius:8px;padding:13px;margin-bottom:10px}
+.entry-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.entry-head strong{font-size:11px;color:var(--blue)}
+.hint{font-size:10px;color:#71839e;line-height:1.6;margin-top:7px}
+.code-panel{position:sticky;top:15px}
+.code-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+pre{margin:0;background:#08111f;border:1px solid var(--border);border-radius:8px;padding:16px;min-height:450px;max-height:70vh;overflow:auto;color:#b8d5f3;font:12px/1.7 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.validation{font-size:11px;line-height:1.7;white-space:pre-line;background:#0b1728;padding:11px;border-radius:7px;margin-top:12px;color:var(--muted)}
+.validation.ok{color:var(--green)}.validation.error{color:#ff9292}
+.footer{border-top:1px solid var(--border);padding-top:17px;margin-top:30px;color:#637894;font-size:10px}
+.pill{display:inline-block;background:#1a2a43;color:var(--blue);padding:5px 8px;border-radius:5px;font-size:10px}
+@media(max-width:1050px){.workspace{grid-template-columns:1fr}.code-panel{position:static}}
+@media(max-width:650px){.layout{display:block}aside{width:100%}main{padding:22px 14px}.grid2,.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+ <div class="logo">◈ SOC <span>Toolkit</span></div>
+ <div class="sub">SECURITY OPERATIONS WORKSPACE</div>
+ <div class="nav-label">Рабочее пространство</div>
+ <a class="nav" href="../">⌂ Главная</a>
+ <div class="nav-label">Обнаружение и реагирование</div>
+ <a class="nav" href="../sigma-builder/">⌘ Конструктор Sigma</a>
+ <a class="nav active" href="./">▤ Отчёты об инцидентах</a>
+ <a class="nav" href="../threat-hunting/">⌖ Поиск угроз</a>
+ <div class="nav-label">Ресурсы</div>
+ <a class="nav" href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&CK ↗</a>
+</aside>
+
+<main>
+<div class="top">
+ <div class="crumb">SOC Toolkit / Реагирование / Отчёты об инцидентах</div>
+ <div class="status">● ЛОКАЛЬНЫЙ ГЕНЕРАТОР</div>
+</div>
+
+<h1>Incident Report Generator</h1>
+<p class="desc">Формирование структурированных отчётов об инцидентах информационной безопасности.</p>
+
+<div class="workspace">
+<div>
+
+<section class="panel">
+<h2><span class="section-number">01 /</span> Паспорт инцидента</h2>
+<div class="grid2">
+ <div class="field"><label>ID инцидента *</label><input id="incidentId" placeholder="INC-2026-001"></div>
+ <div class="field"><label>Дата обнаружения *</label><input id="detected" type="datetime-local"></div>
+</div>
+<div class="field"><label>Название инцидента *</label><input id="title" placeholder="Подозрительная активность учётной записи"></div>
+<div class="grid3">
+ <div class="field"><label>Критичность</label>
+ <select id="severity">
+ <option value="Critical">Critical</option>
+ <option value="High" selected>High</option>
+ <option value="Medium">Medium</option>
+ <option value="Low">Low</option>
+ <option value="Informational">Informational</option>
+ </select></div>
+ <div class="field"><label>Статус</label>
+ <select id="status">
+ <option value="New">Новый</option>
+ <option value="Investigating" selected>Расследуется</option>
+ <option value="Contained">Локализован</option>
+ <option value="Resolved">Устранён</option>
+ <option value="Closed">Закрыт</option>
+ </select></div>
+ <div class="field"><label>Тип инцидента</label>
+ <select id="type">
+ <option>Malware</option><option>Phishing</option>
+ <option>Unauthorized Access</option><option>Account Compromise</option>
+ <option>Privilege Escalation</option><option>Data Exfiltration</option>
+ <option>Suspicious Activity</option><option>Other</option>
+ </select></div>
+</div>
+<div class="grid2">
+ <div class="field"><label>Аналитик</label><input id="analyst" placeholder="SOC Analyst"></div>
+ <div class="field"><label>Источник обнаружения</label>
+ <select id="source">
+ <option>SIEM</option><option>EDR</option><option>IDS / IPS</option>
+ <option>Antivirus</option><option>User Report</option><option>Threat Intelligence</option><option>Other</option>
+ </select></div>
+</div>
+<div class="field"><label>Дата закрытия (если применимо)</label><input id="closed" type="datetime-local"></div>
+</section>
+
+<section class="panel">
+<h2><span class="section-number">02 /</span> Описание и анализ</h2>
+<div class="field"><label>Краткое описание *</label><textarea id="summary" placeholder="Что произошло? Какие события стали причиной расследования?"></textarea></div>
+<div class="field"><label>Подробности расследования</label><textarea id="investigation" placeholder="Описание выявленной активности, последовательность действий, результаты анализа логов..."></textarea></div>
+<div class="field"><label>Влияние на инфраструктуру</label><textarea id="impact" placeholder="Затронутые сервисы, пользователи, данные, бизнес-процессы..."></textarea></div>
+<div class="field"><label>Предполагаемая причина / вектор атаки</label><textarea id="rootCause" placeholder="Установленная или предполагаемая причина инцидента..."></textarea></div>
+</section>
+
+<section class="panel">
+<h2><span class="section-number">03 /</span> Затронутые активы</h2>
+<div id="assets"></div>
+<button type="button" id="addAsset">+ Добавить актив</button>
+<div class="hint">Добавляйте серверы, рабочие станции, IP-адреса, учётные записи и другие объекты.</div>
+</section>
+
+<section class="panel">
+<h2><span class="section-number">04 /</span> Таймлайн событий</h2>
+<div id="timeline"></div>
+<button type="button" id="addTimeline">+ Добавить событие</button>
+<div class="hint">Указывайте время события, описание и источник подтверждения. События будут отсортированы по времени.</div>
+</section>
+
+<section class="panel">
+<h2><span class="section-number">05 /</span> Индикаторы компрометации (IOC)</h2>
+<div id="iocs"></div>
+<button type="button" id="addIoc">+ Добавить IOC</button>
+<div class="hint">Поддерживаются IP, Domain, URL, Hash, Email, File и другие типы индикаторов.</div>
+</section>
+
+<section class="panel">
+<h2><span class="section-number">06 /</span> MITRE ATT&CK</h2>
+<div id="mitre"></div>
+<button type="button" id="addMitre">+ Добавить технику</button>
+<div class="hint">Например: T1059.001 — PowerShell. Указывайте ID и название техники. Проверка существования ID не выполняется.</div>
+</section>
+
+<section class="panel">
+<h2><span class="section-number">07 /</span> Реагирование и рекомендации</h2>
+<div class="field"><label>Выполненные действия</label><textarea id="actions" placeholder="Блокировка учётной записи, изоляция хоста, блокировка IOC..."></textarea></div>
+<div class="field"><label>Рекомендации</label><textarea id="recommendations" placeholder="Дополнительные меры защиты, изменения правил SIEM, мониторинг..."></textarea></div>
+<div class="field"><label>Итоговое заключение</label><textarea id="conclusion" placeholder="Результат расследования и текущий статус инцидента..."></textarea></div>
+<div class="field"><label>Дополнительные комментарии</label><textarea id="comments"></textarea></div>
+</section>
+
+<section class="panel">
+<h2><span class="section-number">08 /</span> Экспорт</h2>
+<div class="actions">
+<button class="primary" id="downloadMd">↓ Скачать Markdown</button>
+<button id="downloadJson">↓ Скачать JSON</button>
+<button id="downloadHtml">↓ Скачать HTML</button>
+<button id="copy">Копировать отчёт</button>
+</div>
+<div class="hint">Экспорт формирует файл на основе текущих данных формы. Данные не отправляются на сервер.</div>
+</section>
+</div>
+
+<div>
+<section class="panel code-panel">
+<div class="code-head">
+ <h2>Предпросмотр отчёта</h2>
+ <span class="pill" id="previewStatus">DRAFT</span>
+</div>
+<pre id="preview"></pre>
+<div id="validation" class="validation"></div>
+<div class="hint">Предпросмотр обновляется автоматически при изменении полей.</div>
+</section>
+</div>
+</div>
+
+<div class="footer">SOC Toolkit · Incident Report Generator v1.0 · Локальная обработка данных</div>
+</main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+function escapeHtml(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+function val(id){return $(id).value.trim()}
+function lines(id){return val(id).split('\n').map(x=>x.trim()).filter(Boolean)}
+function nowLocal(){
+ const d=new Date();
+ d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+ return d.toISOString().slice(0,16);
+}
+function formatDate(value){
+ if(!value)return 'Не указано';
+ return value.replace('T',' ');
+}
+function fileName(){
+ return (val('incidentId')||'incident_report').replace(/[^a-zA-Z0-9_-]/g,'_');
+}
+function downloadFile(content,name,type){
+ const blob=new Blob([content],{type});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function addEntry(container,number,title,fields){
+ const wrap=document.createElement('div');
+ wrap.className='entry';
+ const head=document.createElement('div');
+ head.className='entry-head';
+ const strong=document.createElement('strong');
+ strong.textContent=title+' '+number;
+ const remove=document.createElement('button');
+ remove.type='button';remove.className='danger';remove.textContent='Удалить';
+ remove.onclick=()=>{wrap.remove();renumber(container);generate()};
+ head.append(strong,remove);
+ wrap.append(head);
+
+ fields.forEach(field=>{
+  const box=document.createElement('div');
+  box.className='field';
+  const label=document.createElement('label');
+  label.textContent=field.label;
+  const input=field.type==='textarea'?document.createElement('textarea'):document.createElement('input');
+  if(field.type!=='textarea')input.type=field.type||'text';
+  input.className=field.className;
+  input.placeholder=field.placeholder||'';
+  box.append(label,input);
+  wrap.append(box);
+  input.addEventListener('input',generate);
+ });
+ container.append(wrap);
+ renumber(container);
+ generate();
+ return wrap;
+}
+function renumber(container){
+ [...container.children].forEach((el,i)=>{
+  const title=el.querySelector('.entry-head strong');
+  if(title)title.textContent=title.textContent.replace(/#\d+| \d+$/,' '+(i+1));
+ });
+}
+function getEntries(id,classes){
+ return [...$(id).children].map(el=>{
+  const obj={};
+  classes.forEach(c=>{
+   const input=el.querySelector('.'+c);
+   obj[c]=input?input.value.trim():'';
+  });
+  return obj;
+ });
+}
+
+function addAsset(data={}){
+ const el=addEntry($('assets'),$('assets').children.length+1,'АКТИВ',[
+  {label:'Тип объекта',className:'assetType',placeholder:'Server / Workstation / User / IP'},
+  {label:'Имя / идентификатор',className:'assetName',placeholder:'SRV-DC01 / user01 / 192.0.2.10'},
+  {label:'Описание / роль',className:'assetDescription',placeholder:'Контроллер домена, рабочая станция...'}
+ ]);
+ el.querySelector('.assetType').value=data.assetType||'';
+ el.querySelector('.assetName').value=data.assetName||'';
+ el.querySelector('.assetDescription').value=data.assetDescription||'';
+}
+function addTimeline(data={}){
+ const el=addEntry($('timeline'),$('timeline').children.length+1,'СОБЫТИЕ',[
+  {label:'Время события',type:'datetime-local',className:'eventTime'},
+  {label:'Описание события',className:'eventDescription',placeholder:'Обнаружена подозрительная активность...'},
+  {label:'Источник / доказательство',className:'eventSource',placeholder:'SIEM / EDR / Windows Event ID...'}
+ ]);
+ el.querySelector('.eventTime').value=data.eventTime||'';
+ el.querySelector('.eventDescription').value=data.eventDescription||'';
+ el.querySelector('.eventSource').value=data.eventSource||'';
+}
+function addIoc(data={}){
+ const el=addEntry($('iocs'),$('iocs').children.length+1,'IOC',[
+  {label:'Тип индикатора',className:'iocType',placeholder:'IP / Domain / URL / SHA256 / Email'},
+  {label:'Значение',className:'iocValue',placeholder:'example.com / 192.0.2.10 / hash...'},
+  {label:'Комментарий',className:'iocComment',placeholder:'Источник, контекст, статус проверки...'}
+ ]);
+ el.querySelector('.iocType').value=data.iocType||'';
+ el.querySelector('.iocValue').value=data.iocValue||'';
+ el.querySelector('.iocComment').value=data.iocComment||'';
+}
+function addMitre(data={}){
+ const el=addEntry($('mitre'),$('mitre').children.length+1,'ТЕХНИКА',[
+  {label:'Technique ID',className:'mitreId',placeholder:'T1059.001'},
+  {label:'Название техники',className:'mitreName',placeholder:'PowerShell'},
+  {label:'Тактика',className:'mitreTactic',placeholder:'Execution'}
+ ]);
+ el.querySelector('.mitreId').value=data.mitreId||'';
+ el.querySelector('.mitreName').value=data.mitreName||'';
+ el.querySelector('.mitreTactic').value=data.mitreTactic||'';
+}
+
+function collect(){
+ const assets=getEntries('assets',['assetType','assetName','assetDescription']);
+ const timeline=getEntries('timeline',['eventTime','eventDescription','eventSource']);
+ const iocs=getEntries('iocs',['iocType','iocValue','iocComment']);
+ const mitre=getEntries('mitre',['mitreId','mitreName','mitreTactic']);
+
+ return {
+  metadata:{
+   incidentId:val('incidentId'),title:val('title'),
+   detected:val('detected'),closed:val('closed'),
+   severity:val('severity'),status:val('status'),
+   type:val('type'),analyst:val('analyst'),source:val('source')
+  },
+  analysis:{
+   summary:val('summary'),investigation:val('investigation'),
+   impact:val('impact'),rootCause:val('rootCause')
+  },
+  assets:assets.filter(x=>x.assetName||x.assetType||x.assetDescription),
+  timeline:timeline.filter(x=>x.eventTime||x.eventDescription||x.eventSource)
+   .sort((a,b)=>(a.eventTime||'').localeCompare(b.eventTime||'')),
+  iocs:iocs.filter(x=>x.iocValue||x.iocType||x.iocComment),
+  mitre:mitre.filter(x=>x.mitreId||x.mitreName||x.mitreTactic),
+  response:{
+   actions:val('actions'),recommendations:val('recommendations'),
+   conclusion:val('conclusion'),comments:val('comments')
+  }
+ };
+}
+
+function section(title,content){
+ return '\n## '+title+'\n\n'+(content||'Не указано')+'\n';
+}
+function bulletList(items,mapper){
+ return items.length?items.map((x,i)=>'- '+mapper(x,i)).join('\n'):'Не указано';
+}
+function makeMarkdown(d){
+ const m=d.metadata,a=d.analysis,r=d.response;
+ let out='# Отчёт об инциденте информационной безопасности\n\n';
+ out+='> SOC Toolkit · Incident Report Generator\n\n';
+ out+='| Параметр | Значение |\n|---|---|\n';
+ out+='| ID | '+(m.incidentId||'Не указано')+' |\n';
+ out+='| Название | '+(m.title||'Не указано')+' |\n';
+ out+='| Критичность | '+m.severity+' |\n';
+ out+='| Статус | '+m.status+' |\n';
+ out+='| Тип | '+m.type+' |\n';
+ out+='| Обнаружен | '+formatDate(m.detected)+' |\n';
+ out+='| Закрыт | '+formatDate(m.closed)+' |\n';
+ out+='| Аналитик | '+(m.analyst||'Не указано')+' |\n';
+ out+='| Источник | '+m.source+' |\n';
+
+ out+=section('1. Краткое описание',a.summary);
+ out+=section('2. Подробности расследования',a.investigation);
+ out+=section('3. Влияние на инфраструктуру',a.impact);
+ out+=section('4. Предполагаемая причина / вектор атаки',a.rootCause);
+
+ out+=section('5. Затронутые активы',bulletList(d.assets,x=>
+  '**'+(x.assetType||'Объект')+'** — '+(x.assetName||'Без имени')+
+  (x.assetDescription?' — '+x.assetDescription:'')
+ ));
+
+ out+=section('6. Таймлайн событий',bulletList(d.timeline,x=>
+  '**'+formatDate(x.eventTime)+'** — '+(x.eventDescription||'Без описания')+
+  (x.eventSource?' _(Источник: '+x.eventSource+')_':'')
+ ));
+
+ out+=section('7. Индикаторы компрометации (IOC)',bulletList(d.iocs,x=>
+  '**'+(x.iocType||'IOC')+'**: `'+(x.iocValue||'')+'`'+
+  (x.iocComment?' — '+x.iocComment:'')
+ ));
+
+ out+=section('8. MITRE ATT&CK',bulletList(d.mitre,x=>
+  '**'+(x.mitreId||'ID не указан')+'** — '+(x.mitreName||'Название не указано')+
+  (x.mitreTactic?' _(Тактика: '+x.mitreTactic+')_':'')
+ ));
+
+ out+=section('9. Выполненные действия',r.actions);
+ out+=section('10. Рекомендации',r.recommendations);
+ out+=section('11. Итоговое заключение',r.conclusion);
+ out+=section('12. Дополнительные комментарии',r.comments);
+ out+='\n---\n*Сформировано в SOC Toolkit. Данные отчёта требуют проверки аналитиком.*\n';
+ return out;
+}
+
+function validate(d){
+ const errors=[];
+ if(!d.metadata.incidentId)errors.push('Не указан ID инцидента.');
+ if(!d.metadata.title)errors.push('Не указано название инцидента.');
+ if(!d.metadata.detected)errors.push('Не указана дата обнаружения.');
+ if(!d.analysis.summary)errors.push('Не заполнено краткое описание.');
+ if(d.metadata.closed&&d.metadata.detected&&d.metadata.closed<d.metadata.detected)
+  errors.push('Дата закрытия раньше даты обнаружения.');
+ if(d.timeline.some(x=>!x.eventDescription))errors.push('В таймлайне есть событие без описания.');
+ if(d.iocs.some(x=>!x.iocValue))errors.push('Есть IOC без значения.');
+ return errors;
+}
+
+function generate(){
+ const d=collect();
+ const md=makeMarkdown(d);
+ $('preview').textContent=md;
+ $('previewStatus').textContent=d.metadata.status.toUpperCase();
+ const errors=validate(d);
+ $('validation').className='validation '+(errors.length?'error':'ok');
+ $('validation').textContent=errors.length
+  ?'Требуется заполнить:\n'+errors.map(x=>'• '+x).join('\n')
+  :'✓ Основные обязательные поля заполнены.';
+}
+
+function exportMarkdown(){
+ const d=collect(),errors=validate(d);
+ if(errors.length){alert(errors.join('\n'));return}
+ downloadFile(makeMarkdown(d),fileName()+'.md','text/markdown;charset=utf-8');
+}
+function exportJson(){
+ const d=collect(),errors=validate(d);
+ if(errors.length){alert(errors.join('\n'));return}
+ downloadFile(JSON.stringify(d,null,2),fileName()+'.json','application/json;charset=utf-8');
+}
+function exportHtml(){
+ const d=collect(),errors=validate(d);
+ if(errors.length){alert(errors.join('\n'));return}
+ const md=makeMarkdown(d);
+ const html='<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>'+
+ escapeHtml(d.metadata.incidentId)+'</title><style>'+
+ 'body{font:14px Arial,sans-serif;max-width:950px;margin:40px auto;padding:0 20px;color:#202b3b;line-height:1.65}'+
+ 'h1,h2{color:#173b63}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd5e0;padding:8px;text-align:left}blockquote{color:#66778c;border-left:3px solid #69baff;padding-left:12px}'+
+ '</style></head><body><pre style="white-space:pre-wrap;font:14px/1.65 Arial">'+
+ escapeHtml(md)+'</pre></body></html>';
+ downloadFile(html,fileName()+'.html','text/html;charset=utf-8');
+}
+async function copyReport(){
+ try{
+  await navigator.clipboard.writeText(makeMarkdown(collect()));
+  $('copy').textContent='Скопировано!';
+  setTimeout(()=>$('copy').textContent='Копировать отчёт',1500);
+ }catch{alert('Не удалось скопировать. Используйте предпросмотр отчёта.')}
+}
+
+$('addAsset').onclick=()=>addAsset();
+$('addTimeline').onclick=()=>addTimeline();
+$('addIoc').onclick=()=>addIoc();
+$('addMitre').onclick=()=>addMitre();
+$('downloadMd').onclick=exportMarkdown;
+$('downloadJson').onclick=exportJson;
+$('downloadHtml').onclick=exportHtml;
+$('copy').onclick=copyReport;
+
+document.querySelectorAll('main input,main select,main textarea').forEach(el=>{
+ el.addEventListener('input',generate);
+ el.addEventListener('change',generate);
+});
+
+$('detected').value=nowLocal();
+addAsset();
+addTimeline();
+addIoc();
+addMitre();
+generate();
+</script>
+</body>
+</html>
