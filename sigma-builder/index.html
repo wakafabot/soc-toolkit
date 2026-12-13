@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1120">
-<title>Sigma Rule Builder | SOC Toolkit</title>
+<title>Конструктор Sigma | SOC Toolkit</title>
 <style>
-:root {
-  --bg:#0b1120;--side:#101a2d;--panel:#121e32;
-  --border:#263751;--text:#e5eaf3;--muted:#91a1b9;
-  --blue:#69baff;--green:#6bd6a1;--red:#ff7777;
+:root{
+--bg:#0b1120;--side:#101a2d;--panel:#121e32;
+--border:#263751;--text:#e5eaf3;--muted:#91a1b9;
+--blue:#69baff;--green:#6bd6a1;--red:#ff7777;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);
@@ -33,11 +33,11 @@ gap:12px;flex-wrap:wrap;margin-bottom:30px}
 .status{color:var(--green);font-size:11px}
 h1{font-size:27px;margin:0 0 9px;letter-spacing:-.7px}
 .desc{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 25px}
-.workspace{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:20px;align-items:start}
+.workspace{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+gap:20px;align-items:start}
 .panel{background:var(--panel);border:1px solid var(--border);
 border-radius:11px;padding:21px;margin-bottom:17px}
 .panel h2{font-size:15px;margin:0 0 19px}
-.panel h3{font-size:13px;margin:0 0 13px}
 .field{margin-bottom:15px}
 label{display:block;color:#aebdd2;font-size:11px;margin-bottom:7px}
 input,select,textarea{width:100%;background:#0b1527;color:var(--text);
@@ -69,21 +69,17 @@ border-radius:8px;padding:17px;min-height:420px;max-height:70vh;
 overflow:auto;color:#b8d5f3;font:12px/1.7 Consolas,monospace;
 white-space:pre;tab-size:4}
 .validation{font-size:11px;line-height:1.7;margin-top:12px;
-padding:11px;border-radius:7px;background:#0b1728;color:var(--muted)}
+padding:11px;border-radius:7px;background:#0b1728;color:var(--muted);
+white-space:pre-line}
 .validation.ok{color:var(--green)}
 .validation.error{color:#ff9292}
 .hint{color:#71839e;font-size:10px;line-height:1.6;margin-top:7px}
 .footer{color:#637894;font-size:10px;margin-top:30px;
 border-top:1px solid var(--border);padding-top:17px}
-@media(max-width:1000px){
-.workspace{grid-template-columns:1fr}
-.code-panel{position:static}
-}
+@media(max-width:1000px){.workspace{grid-template-columns:1fr}.code-panel{position:static}}
 @media(max-width:650px){
-.layout{display:block}
-aside{width:100%;padding:20px}
-.sub{margin-bottom:15px}
-main{padding:22px 15px}
+.layout{display:block}aside{width:100%;padding:20px}
+.sub{margin-bottom:15px}main{padding:22px 15px}
 .grid2{grid-template-columns:1fr}
 }
 </style>
@@ -95,154 +91,152 @@ main{padding:22px 15px}
   <div class="logo">◈ SOC <span>Toolkit</span></div>
   <div class="sub">SECURITY OPERATIONS WORKSPACE</div>
 
-  <div class="nav-label">Workspace</div>
-  <a class="nav" href="../">⌂ Dashboard</a>
+  <div class="nav-label">Рабочее пространство</div>
+  <a class="nav" href="../">⌂ Главная</a>
 
-  <div class="nav-label">Detection & Response</div>
-  <a class="nav active" href="./">⌘ Sigma Rule Builder</a>
-  <a class="nav" href="../incident-report/">▤ Incident Reports</a>
-  <a class="nav" href="../threat-hunting/">⌖ Threat Hunting</a>
+  <div class="nav-label">Обнаружение и реагирование</div>
+  <a class="nav active" href="./">⌘ Конструктор Sigma</a>
+  <a class="nav" href="../incident-report/">▤ Отчёты об инцидентах</a>
+  <a class="nav" href="../threat-hunting/">⌖ Поиск угроз</a>
 
-  <div class="nav-label">Resources</div>
+  <div class="nav-label">Полезные ресурсы</div>
   <a class="nav" href="https://sigmahq.io/sigma-specification/"
-     target="_blank" rel="noopener">Sigma Specification ↗</a>
+     target="_blank" rel="noopener noreferrer">Спецификация Sigma ↗</a>
   <a class="nav" href="https://github.com/SigmaHQ/sigma"
-     target="_blank" rel="noopener">SigmaHQ Rules ↗</a>
+     target="_blank" rel="noopener noreferrer">Библиотека SigmaHQ ↗</a>
 </aside>
 
 <main>
   <div class="top">
-    <div class="crumb">SOC Toolkit / Detection Engineering / Sigma Builder</div>
-    <div class="status">● LOCAL RULE GENERATOR</div>
+    <div class="crumb">SOC Toolkit / Обнаружение угроз / Конструктор Sigma</div>
+    <div class="status">● ЛОКАЛЬНЫЙ ГЕНЕРАТОР</div>
   </div>
 
-  <h1>Sigma Rule Builder</h1>
+  <h1>Конструктор Sigma</h1>
   <p class="desc">
-    Create detection rules in Sigma YAML format.
-    Configure log sources, detection conditions and rule metadata.
+    Создание правил обнаружения в формате Sigma YAML.
+    Настройте источник событий, условия обнаружения и параметры правила.
   </p>
 
   <div class="workspace">
     <div>
 
       <section class="panel">
-        <h2>01 / Rule metadata</h2>
+        <h2>01 / Основная информация</h2>
 
         <div class="field">
-          <label for="title">Rule title *</label>
-          <input id="title" value="Suspicious Process Execution"
-                 placeholder="Enter rule title">
+          <label for="title">Название правила *</label>
+          <input id="title" value="Подозрительное выполнение процесса"
+                 placeholder="Введите название правила">
         </div>
 
         <div class="field">
-          <label for="description">Description</label>
-          <textarea id="description"
-            placeholder="Describe the detected behavior...">Detects suspicious process execution based on configured indicators.</textarea>
+          <label for="description">Описание</label>
+          <textarea id="description">Обнаруживает подозрительное выполнение процессов по заданным индикаторам.</textarea>
         </div>
 
         <div class="grid2">
           <div class="field">
-            <label for="author">Author</label>
-            <input id="author" placeholder="SOC Analyst">
+            <label for="author">Автор</label>
+            <input id="author" placeholder="Например, SOC Analyst">
           </div>
           <div class="field">
-            <label for="status">Status</label>
+            <label for="status">Статус правила</label>
             <select id="status">
-              <option value="experimental">Experimental</option>
-              <option value="test" selected>Test</option>
-              <option value="stable">Stable</option>
-              <option value="deprecated">Deprecated</option>
+              <option value="experimental">Экспериментальное</option>
+              <option value="test" selected>Тестовое</option>
+              <option value="stable">Стабильное</option>
+              <option value="deprecated">Устаревшее</option>
             </select>
           </div>
         </div>
 
         <div class="grid2">
           <div class="field">
-            <label for="level">Severity</label>
+            <label for="level">Критичность</label>
             <select id="level">
-              <option>informational</option>
-              <option>low</option>
-              <option selected>medium</option>
-              <option>high</option>
-              <option>critical</option>
+              <option value="informational">Информационная</option>
+              <option value="low">Низкая</option>
+              <option value="medium" selected>Средняя</option>
+              <option value="high">Высокая</option>
+              <option value="critical">Критическая</option>
             </select>
           </div>
           <div class="field">
-            <label for="category">Rule category / MITRE</label>
+            <label for="category">Категория / MITRE ATT&CK</label>
             <input id="category" placeholder="attack.execution">
           </div>
         </div>
 
         <div class="field">
-          <label for="references">References (one URL per line)</label>
+          <label for="references">Ссылки на источники (каждая с новой строки)</label>
           <textarea id="references" placeholder="https://example.com/report"></textarea>
         </div>
       </section>
 
       <section class="panel">
-        <h2>02 / Log source</h2>
+        <h2>02 / Источник событий</h2>
 
         <div class="field">
-          <label for="profile">Quick profile</label>
+          <label for="profile">Быстрый выбор источника</label>
           <select id="profile">
             <option value="windows">Windows Security</option>
             <option value="sysmon">Windows Sysmon</option>
             <option value="powershell">Windows PowerShell</option>
-            <option value="linux">Linux</option>
-            <option value="custom">Custom</option>
+            <option value="linux">Linux Auditd</option>
+            <option value="custom">Пользовательский источник</option>
           </select>
         </div>
 
         <div class="grid2">
           <div class="field">
-            <label for="product">Product *</label>
+            <label for="product">Продукт *</label>
             <input id="product" value="windows">
           </div>
           <div class="field">
-            <label for="service">Service</label>
+            <label for="service">Служба / Источник</label>
             <input id="service" value="security">
           </div>
         </div>
 
         <div class="field">
-          <label for="logcategory">Category</label>
+          <label for="logcategory">Категория событий</label>
           <select id="logcategory">
-            <option value="">Not specified</option>
-            <option value="process_creation">Process Creation</option>
-            <option value="file_event">File Event</option>
-            <option value="network_connection">Network Connection</option>
-            <option value="registry_event">Registry Event</option>
-            <option value="authentication">Authentication</option>
-            <option value="process_access">Process Access</option>
-            <option value="ps_script">PowerShell Script</option>
-            <option value="firewall">Firewall</option>
-            <option value="webserver">Web Server</option>
-            <option value="driver_load">Driver Load</option>
+            <option value="">Не указана</option>
+            <option value="process_creation">Создание процесса</option>
+            <option value="file_event">События с файлами</option>
+            <option value="network_connection">Сетевые соединения</option>
+            <option value="registry_event">Изменения реестра</option>
+            <option value="authentication">Аутентификация</option>
+            <option value="process_access">Доступ к процессам</option>
+            <option value="ps_script">Скрипты PowerShell</option>
+            <option value="firewall">Межсетевой экран</option>
+            <option value="webserver">Веб-сервер</option>
+            <option value="driver_load">Загрузка драйверов</option>
           </select>
         </div>
 
         <div class="field">
-          <label for="eventid">Event ID (optional)</label>
-          <input id="eventid" placeholder="e.g. 4624, 4625, 4688">
+          <label for="eventid">Идентификатор события (Event ID)</label>
+          <input id="eventid" placeholder="Например: 4624, 4625, 4688">
           <div class="hint">
-            Event ID is added as a detection condition.
-            Check the field mapping used by your log source.
+            Event ID будет добавлен в условия обнаружения.
+            Убедитесь, что используемое поле соответствует вашему источнику логов.
           </div>
         </div>
       </section>
 
       <section class="panel">
-        <h2>03 / Detection logic</h2>
+        <h2>03 / Логика обнаружения</h2>
 
         <div class="field">
-          <label for="logic">How should conditions be combined?</label>
+          <label for="logic">Как объединять условия?</label>
           <select id="logic">
-            <option value="and">AND — all conditions must match</option>
-            <option value="or">OR — any condition can match</option>
+            <option value="and">AND — должны совпасть все условия</option>
+            <option value="or">OR — достаточно совпадения одного условия</option>
           </select>
           <div class="hint">
-            Each condition becomes a separate Sigma selection.
-            Use OR for alternative values or independent indicators.
+            Каждое условие будет создано как отдельная секция selection.
           </div>
         </div>
 
@@ -250,33 +244,33 @@ main{padding:22px 15px}
 
         <div class="actions">
           <button type="button" class="primary" id="addCondition">
-            + Add condition
+            + Добавить условие
           </button>
         </div>
       </section>
 
       <section class="panel">
-        <h2>04 / Additional options</h2>
+        <h2>04 / Дополнительные параметры</h2>
 
         <div class="field">
-          <label for="fields">Fields of interest (comma-separated)</label>
+          <label for="fields">Интересующие поля (через запятую)</label>
           <input id="fields" placeholder="Image, CommandLine, User">
         </div>
 
         <div class="field">
-          <label for="falsepositives">Known false positives (one per line)</label>
+          <label for="falsepositives">Известные ложные срабатывания</label>
           <textarea id="falsepositives"
-            placeholder="Legitimate administrative activity"></textarea>
+            placeholder="Каждое описание с новой строки"></textarea>
         </div>
 
         <div class="field">
-          <label for="tags">Additional tags (comma-separated)</label>
+          <label for="tags">Дополнительные теги (через запятую)</label>
           <input id="tags" placeholder="attack.execution, attack.t1059">
         </div>
 
         <div class="actions">
-          <button type="button" id="reset">Reset form</button>
-          <button type="button" id="newId">Generate new UUID</button>
+          <button type="button" id="reset">Очистить форму</button>
+          <button type="button" id="newId">Создать новый UUID</button>
         </div>
         <div class="hint" id="ruleId"></div>
       </section>
@@ -284,8 +278,8 @@ main{padding:22px 15px}
 
     <div class="panel code-panel">
       <div class="code-head">
-        <h2>05 / YAML Preview</h2>
-        <span class="status" id="previewStatus">● LIVE</span>
+        <h2>05 / Предпросмотр YAML</h2>
+        <span class="status" id="previewStatus">● АКТИВЕН</span>
       </div>
 
       <pre id="output"></pre>
@@ -294,21 +288,21 @@ main{padding:22px 15px}
 
       <div class="actions" style="margin-top:15px">
         <button class="primary" type="button" id="download">
-          ↓ Download .yml
+          ↓ Скачать .yml
         </button>
-        <button type="button" id="copy">Copy YAML</button>
+        <button type="button" id="copy">Копировать YAML</button>
       </div>
 
       <div class="hint">
-        Generated locally in your browser. No rule data is sent to a server.
-        Syntax validation here is basic; use Sigma CLI / pySigma for
-        full specification and backend validation.
+        Генерация выполняется локально в браузере. Данные не отправляются
+        на сервер. Проверка формы не заменяет полную проверку Sigma Schema
+        и тестирование правила в SIEM.
       </div>
     </div>
   </div>
 
   <div class="footer">
-    SOC Toolkit · Sigma Rule Builder v1.0 · Based on Sigma Specification 2.1.0
+    SOC Toolkit · Конструктор Sigma v1.1 · Интерфейс на русском языке
   </div>
 </main>
 </div>
@@ -319,16 +313,24 @@ const $ = id => document.getElementById(id);
 let ruleUUID = newUUID();
 let conditionCount = 0;
 
-function newUUID() {
-  if (crypto.randomUUID) return crypto.randomUUID();
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-    const r = Math.random() * 16 | 0;
-    return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+const severityValues = {
+  informational:"informational",
+  low:"low",
+  medium:"medium",
+  high:"high",
+  critical:"critical"
+};
+
+function newUUID(){
+  if(crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+    const r=Math.random()*16|0;
+    return (c==='x'?r:(r&3|8)).toString(16);
   });
 }
 
-function today() {
-  const d = new Date();
+function today(){
+  const d=new Date();
   return [
     d.getFullYear(),
     String(d.getMonth()+1).padStart(2,'0'),
@@ -336,337 +338,336 @@ function today() {
   ].join('-');
 }
 
-function yamlString(value) {
-  return "'" + String(value).replace(/'/g, "''") + "'";
+function yamlString(value){
+  return "'"+String(value).replace(/'/g,"''")+"'";
 }
 
-function addLine(lines, key, value, indent = 0) {
-  lines.push(' '.repeat(indent) + key + ': ' + yamlString(value));
+function addLine(lines,key,value,indent=0){
+  lines.push(' '.repeat(indent)+key+': '+yamlString(value));
 }
 
-function addCondition(field = '', modifier = '', value = '') {
+function addCondition(field='',modifier='',value=''){
   conditionCount++;
-  const id = conditionCount;
+  const id=conditionCount;
 
-  const div = document.createElement('div');
-  div.className = 'condition';
-  div.dataset.id = id;
+  const div=document.createElement('div');
+  div.className='condition';
+  div.dataset.id=id;
 
-  div.innerHTML = `
+  div.innerHTML=`
     <div class="condition-head">
-      <strong>SELECTION ${id}</strong>
-      <button type="button" class="danger remove">Remove</button>
+      <strong>УСЛОВИЕ ${id}</strong>
+      <button type="button" class="danger remove">Удалить</button>
     </div>
     <div class="grid2">
       <div>
-        <label>Field name</label>
+        <label>Название поля лога</label>
         <input class="cond-field" placeholder="Image, CommandLine, EventID">
       </div>
       <div>
-        <label>Modifier</label>
+        <label>Тип сравнения</label>
         <select class="cond-modifier">
-          <option value="">Exact match</option>
-          <option value="contains">Contains</option>
-          <option value="startswith">Starts with</option>
-          <option value="endswith">Ends with</option>
-          <option value="re">Regular expression</option>
-          <option value="exists">Exists</option>
+          <option value="">Точное совпадение</option>
+          <option value="contains">Содержит</option>
+          <option value="startswith">Начинается с</option>
+          <option value="endswith">Заканчивается на</option>
+          <option value="re">Регулярное выражение</option>
+          <option value="exists">Поле существует</option>
         </select>
       </div>
     </div>
     <div>
-      <label>Expected value</label>
-      <input class="cond-value" placeholder="Value to detect">
+      <label>Искомое значение</label>
+      <input class="cond-value" placeholder="Введите значение для обнаружения">
     </div>
   `;
 
-  div.querySelector('.cond-field').value = field;
-  div.querySelector('.cond-modifier').value = modifier;
-  div.querySelector('.cond-value').value = value;
+  div.querySelector('.cond-field').value=field;
+  div.querySelector('.cond-modifier').value=modifier;
+  div.querySelector('.cond-value').value=value;
 
-  div.querySelectorAll('input,select').forEach(el => {
-    el.addEventListener('input', generate);
-    el.addEventListener('change', generate);
+  div.querySelectorAll('input,select').forEach(el=>{
+    el.addEventListener('input',generate);
+    el.addEventListener('change',generate);
   });
 
-  div.querySelector('.remove').addEventListener('click', () => {
+  div.querySelector('.remove').addEventListener('click',()=>{
     div.remove();
     renumber();
     generate();
   });
+
+  const modifierSelect=div.querySelector('.cond-modifier');
+  const valueInput=div.querySelector('.cond-value');
+
+  modifierSelect.addEventListener('change',()=>{
+    valueInput.disabled=modifierSelect.value==='exists';
+    valueInput.placeholder=modifierSelect.value==='exists'
+      ?'Для этого типа сравнения значение не требуется'
+      :'Введите значение для обнаружения';
+  });
+
+  valueInput.disabled=modifier==='exists';
 
   $('conditions').appendChild(div);
   renumber();
   generate();
 }
 
-function renumber() {
-  [...$('conditions').children].forEach((el, i) => {
-    el.querySelector('strong').textContent =
-      'SELECTION ' + (i+1);
+function renumber(){
+  [...$('conditions').children].forEach((el,i)=>{
+    el.querySelector('strong').textContent='УСЛОВИЕ '+(i+1);
   });
 }
 
-function getConditions() {
-  return [...$('conditions').children].map(el => ({
-    field: el.querySelector('.cond-field').value.trim(),
-    modifier: el.querySelector('.cond-modifier').value,
-    value: el.querySelector('.cond-value').value.trim()
-  })).filter(c => c.field);
+function getConditions(){
+  return [...$('conditions').children].map(el=>({
+    field:el.querySelector('.cond-field').value.trim(),
+    modifier:el.querySelector('.cond-modifier').value,
+    value:el.querySelector('.cond-value').value.trim()
+  })).filter(c=>c.field);
 }
 
-function buildRule() {
-  const title = $('title').value.trim();
-  const product = $('product').value.trim();
-  const service = $('service').value.trim();
-  const category = $('logcategory').value;
-  const eventid = $('eventid').value.trim();
+function buildRule(){
+  const title=$('title').value.trim();
+  const product=$('product').value.trim();
+  const service=$('service').value.trim();
+  const category=$('logcategory').value;
+  const eventid=$('eventid').value.trim();
+  const conditions=getConditions();
+  const errors=[];
 
-  const conditions = getConditions();
+  if(!title) errors.push('Необходимо указать название правила.');
+  if(!product&&!service&&!category)
+    errors.push('Укажите хотя бы один параметр источника событий.');
+  if(conditions.length===0&&!eventid)
+    errors.push('Добавьте хотя бы одно условие обнаружения или Event ID.');
+  if(conditions.some(c=>!c.value&&c.modifier!=='exists'))
+    errors.push('Заполните искомое значение для каждого условия.');
+  if(conditions.some(c=>c.value&&c.modifier==='exists'))
+    errors.push('Для условия «Поле существует» значение указывать не нужно.');
+  if(conditions.some(c=>c.field.includes('|')))
+    errors.push('Не используйте символ | в названии поля.');
+  if(conditions.some(c=>c.field.includes('\n')))
+    errors.push('Название поля не должно содержать перенос строки.');
+  if(conditions.some(c=>c.value.includes('\n')))
+    errors.push('Искомое значение не должно содержать перенос строки.');
+  if(eventid&&!/^\d+$/.test(eventid))
+    errors.push('Event ID должен содержать только цифры.');
 
-  const errors = [];
+  const lines=[];
 
-  if (!title) errors.push('Rule title is required.');
-  if (!product && !service && !category)
-    errors.push('At least one logsource field is required.');
-  if (conditions.length === 0 && !eventid)
-    errors.push('Add at least one detection condition or Event ID.');
+  addLine(lines,'title',title||'Untitled detection rule');
+  addLine(lines,'id',ruleUUID);
+  addLine(lines,'status',$('status').value);
 
-  if (conditions.some(c => !c.value && c.modifier !== 'exists'))
-    errors.push('Every detection condition needs an expected value.');
-  if (conditions.some(c => c.value && c.modifier === 'exists'))
-    errors.push('The exists modifier does not use a value.');
+  if($('description').value.trim())
+    addLine(lines,'description',$('description').value.trim());
 
-  const lines = [];
+  if($('author').value.trim())
+    addLine(lines,'author',$('author').value.trim());
 
-  addLine(lines, 'title', title || 'Untitled detection rule');
-  addLine(lines, 'id', ruleUUID);
-  addLine(lines, 'status', $('status').value);
+  lines.push('date: '+today());
 
-  if ($('description').value.trim())
-    addLine(lines, 'description', $('description').value.trim());
+  const refs=$('references').value.split('\n')
+    .map(x=>x.trim()).filter(Boolean);
 
-  if ($('author').value.trim())
-    addLine(lines, 'author', $('author').value.trim());
-
-  lines.push('date: ' + today());
-
-  const refs = $('references').value.split('\n')
-    .map(x => x.trim()).filter(Boolean);
-
-  if (refs.length) {
+  if(refs.length){
     lines.push('references:');
-    refs.forEach(x => lines.push('    - ' + yamlString(x)));
+    refs.forEach(x=>lines.push('    - '+yamlString(x)));
   }
 
   lines.push('logsource:');
-  if (product) addLine(lines, 'product', product, 4);
-  if (service) addLine(lines, 'service', service, 4);
-  if (category) addLine(lines, 'category', category, 4);
+  if(product)addLine(lines,'product',product,4);
+  if(service)addLine(lines,'service',service,4);
+  if(category)addLine(lines,'category',category,4);
 
   lines.push('detection:');
 
-  let selections = [...conditions];
+  let selections=[...conditions];
 
-  if (eventid) {
+  if(eventid){
     selections.unshift({
-      field: 'EventID',
-      modifier: '',
-      value: eventid
+      field:'EventID',modifier:'',value:eventid
     });
   }
 
-  selections.forEach((c, i) => {
-    const name = 'selection_' + (i+1);
-    lines.push('    ' + name + ':');
+  selections.forEach((c,i)=>{
+    const name='selection_'+(i+1);
+    lines.push('    '+name+':');
+    const key=c.field+(c.modifier?'|'+c.modifier:'');
 
-    const key = c.field + (c.modifier ? '|' + c.modifier : '');
-
-    if (c.modifier === 'exists') {
-      lines.push('        ' + key + ': true');
-    } else {
-      addLine(lines, key, c.value, 8);
+    if(c.modifier==='exists'){
+      lines.push('        '+key+': true');
+    }else{
+      addLine(lines,key,c.value,8);
     }
   });
 
-  const names = selections.map((c, i) => 'selection_' + (i+1));
+  const names=selections.map((c,i)=>'selection_'+(i+1));
+  let expression='';
 
-  let expression = '';
-  if (names.length === 1) {
-    expression = names[0];
-  } else if ($('logic').value === 'and') {
-    expression = names.join(' and ');
-  } else {
-    expression = names.join(' or ');
+  if(names.length===1)expression=names[0];
+  else if(names.length>1){
+    expression=$('logic').value==='and'
+      ?names.join(' and ')
+      :names.join(' or ');
   }
 
-  addLine(lines, 'condition', expression, 4);
+  addLine(lines,'condition',expression,4);
 
-  const fields = $('fields').value.split(',')
-    .map(x => x.trim()).filter(Boolean);
+  const fields=$('fields').value.split(',')
+    .map(x=>x.trim()).filter(Boolean);
 
-  if (fields.length) {
+  if(fields.length){
     lines.push('fields:');
-    fields.forEach(x => lines.push('    - ' + yamlString(x)));
+    fields.forEach(x=>lines.push('    - '+yamlString(x)));
   }
 
-  const fp = $('falsepositives').value.split('\n')
-    .map(x => x.trim()).filter(Boolean);
+  const fp=$('falsepositives').value.split('\n')
+    .map(x=>x.trim()).filter(Boolean);
 
-  if (fp.length) {
+  if(fp.length){
     lines.push('falsepositives:');
-    fp.forEach(x => lines.push('    - ' + yamlString(x)));
+    fp.forEach(x=>lines.push('    - '+yamlString(x)));
   }
 
-  addLine(lines, 'level', $('level').value);
+  addLine(lines,'level',$('level').value);
 
-  const tags = $('tags').value.split(',')
-    .map(x => x.trim()).filter(Boolean);
+  const tags=$('tags').value.split(',')
+    .map(x=>x.trim()).filter(Boolean);
 
-  const categoryTag = $('category').value.trim();
-  if (categoryTag) tags.unshift(categoryTag);
+  const categoryTag=$('category').value.trim();
+  if(categoryTag)tags.unshift(categoryTag);
 
-  if (tags.length) {
+  if(tags.length){
     lines.push('tags:');
-    tags.forEach(x => lines.push('    - ' + yamlString(x)));
+    tags.forEach(x=>lines.push('    - '+yamlString(x)));
   }
 
-  return {yaml: lines.join('\n') + '\n', errors};
+  return {yaml:lines.join('\n')+'\n',errors};
 }
 
-function generate() {
-  const result = buildRule();
-  $('output').textContent = result.yaml;
+function generate(){
+  const result=buildRule();
+  $('output').textContent=result.yaml;
 
-  if (result.errors.length) {
-    $('validation').className = 'validation error';
-    $('validation').textContent =
-      '✕ Validation issues:\n' + result.errors.map(x => '• ' + x).join('\n');
-    $('previewStatus').textContent = '● CHECK REQUIRED';
-    $('previewStatus').style.color = '#ff9292';
-  } else {
-    $('validation').className = 'validation ok';
-    $('validation').textContent =
-      '✓ Basic form checks passed. YAML generated successfully. ' +
-      'This does not replace full Sigma schema validation.';
-    $('previewStatus').textContent = '● READY';
-    $('previewStatus').style.color = '#6bd6a1';
+  if(result.errors.length){
+    $('validation').className='validation error';
+    $('validation').textContent=
+      '✕ Требуется исправление:\n'+
+      result.errors.map(x=>'• '+x).join('\n');
+    $('previewStatus').textContent='● ЕСТЬ ОШИБКИ';
+    $('previewStatus').style.color='#ff9292';
+  }else{
+    $('validation').className='validation ok';
+    $('validation').textContent=
+      '✓ Основные проверки заполнения пройдены. YAML сформирован.\n'+
+      'Для полной проверки Sigma Schema используйте Sigma CLI / pySigma.';
+    $('previewStatus').textContent='● ГОТОВО';
+    $('previewStatus').style.color='#6bd6a1';
   }
 
-  $('ruleId').textContent = 'Rule UUID: ' + ruleUUID;
+  $('ruleId').textContent='UUID правила: '+ruleUUID;
 }
 
-function download() {
-  const result = buildRule();
-  if (result.errors.length) {
-    alert('Please fix validation issues before downloading.');
+function download(){
+  const result=buildRule();
+
+  if(result.errors.length){
+    alert('Сначала исправьте ошибки в форме.');
     return;
   }
 
-  const slug = $('title').value.trim().toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const slug=$('title').value.trim().toLowerCase()
+    .replace(/[^a-z0-9а-яё]+/gi,'_')
+    .replace(/^_|_$/g,'');
 
-  const filename = (slug || 'sigma_detection_rule').slice(0, 60) + '.yml';
+  const filename=(slug||'sigma_detection_rule').slice(0,60)+'.yml';
 
-  const blob = new Blob([result.yaml], {
-    type: 'text/yaml;charset=utf-8'
+  const blob=new Blob([result.yaml],{
+    type:'text/yaml;charset=utf-8'
   });
 
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=filename;
   a.click();
   URL.revokeObjectURL(url);
 }
 
-async function copyYaml() {
-  const text = $('output').textContent;
-  try {
-    await navigator.clipboard.writeText(text);
-    $('copy').textContent = 'Copied!';
-    setTimeout(() => $('copy').textContent = 'Copy YAML', 1500);
-  } catch {
-    alert('Clipboard access unavailable. Select and copy the YAML manually.');
+async function copyYaml(){
+  try{
+    await navigator.clipboard.writeText($('output').textContent);
+    $('copy').textContent='Скопировано!';
+    setTimeout(()=>$('copy').textContent='Копировать YAML',1500);
+  }catch{
+    alert('Не удалось получить доступ к буферу обмена. Выделите YAML и скопируйте вручную.');
   }
 }
 
-function applyProfile() {
-  const profile = $('profile').value;
-  const profiles = {
-    windows: {
-      product:'windows', service:'security',
-      category:'', eventid:'4624'
-    },
-    sysmon: {
-      product:'windows', service:'sysmon',
-      category:'process_creation', eventid:'1'
-    },
-    powershell: {
-      product:'windows', service:'powershell',
-      category:'ps_script', eventid:'4104'
-    },
-    linux: {
-      product:'linux', service:'auditd',
-      category:'process_creation', eventid:''
-    },
-    custom: {
-      product:'', service:'', category:'', eventid:''
-    }
+function applyProfile(){
+  const profiles={
+    windows:{product:'windows',service:'security',category:'',eventid:'4624'},
+    sysmon:{product:'windows',service:'sysmon',category:'process_creation',eventid:'1'},
+    powershell:{product:'windows',service:'powershell',category:'ps_script',eventid:'4104'},
+    linux:{product:'linux',service:'auditd',category:'process_creation',eventid:''},
+    custom:{product:'',service:'',category:'',eventid:''}
   };
 
-  const p = profiles[profile];
-  $('product').value = p.product;
-  $('service').value = p.service;
-  $('logcategory').value = p.category;
-  $('eventid').value = p.eventid;
+  const p=profiles[$('profile').value];
+  $('product').value=p.product;
+  $('service').value=p.service;
+  $('logcategory').value=p.category;
+  $('eventid').value=p.eventid;
   generate();
 }
 
-function resetForm() {
-  if (!confirm('Reset all rule fields?')) return;
+function resetForm(){
+  if(!confirm('Вы действительно хотите очистить все поля формы?'))return;
 
-  $('title').value = '';
-  $('description').value = '';
-  $('author').value = '';
-  $('status').value = 'experimental';
-  $('level').value = 'medium';
-  $('category').value = '';
-  $('references').value = '';
-  $('profile').value = 'custom';
-  $('product').value = '';
-  $('service').value = '';
-  $('logcategory').value = '';
-  $('eventid').value = '';
-  $('logic').value = 'and';
-  $('fields').value = '';
-  $('falsepositives').value = '';
-  $('tags').value = '';
-  $('conditions').innerHTML = '';
-  conditionCount = 0;
-  ruleUUID = newUUID();
+  $('title').value='';
+  $('description').value='';
+  $('author').value='';
+  $('status').value='experimental';
+  $('level').value='medium';
+  $('category').value='';
+  $('references').value='';
+  $('profile').value='custom';
+  $('product').value='';
+  $('service').value='';
+  $('logcategory').value='';
+  $('eventid').value='';
+  $('logic').value='and';
+  $('fields').value='';
+  $('falsepositives').value='';
+  $('tags').value='';
+  $('conditions').innerHTML='';
+  conditionCount=0;
+  ruleUUID=newUUID();
   addCondition();
   generate();
 }
 
-$('addCondition').addEventListener('click', () => addCondition());
-$('download').addEventListener('click', download);
-$('copy').addEventListener('click', copyYaml);
-$('reset').addEventListener('click', resetForm);
-$('newId').addEventListener('click', () => {
-  ruleUUID = newUUID();
+$('addCondition').addEventListener('click',()=>addCondition());
+$('download').addEventListener('click',download);
+$('copy').addEventListener('click',copyYaml);
+$('reset').addEventListener('click',resetForm);
+$('newId').addEventListener('click',()=>{
+  ruleUUID=newUUID();
   generate();
 });
-$('profile').addEventListener('change', applyProfile);
+$('profile').addEventListener('change',applyProfile);
 
 document.querySelectorAll('main input, main select, main textarea')
-  .forEach(el => {
-    if (el.closest('.condition')) return;
-    el.addEventListener('input', generate);
-    el.addEventListener('change', generate);
-  });
+.forEach(el=>{
+  if(el.closest('.condition'))return;
+  el.addEventListener('input',generate);
+  el.addEventListener('change',generate);
+});
 
-addCondition('Image', 'endswith', 'whoami.exe');
+addCondition('Image','endswith','whoami.exe');
 generate();
 </script>
 </body>
