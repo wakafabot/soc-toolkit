@@ -33,7 +33,6 @@ h1{font-size:27px;margin:0 0 9px}
 .panel{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:20px;margin-bottom:16px}
 .panel h2{font-size:15px;margin:0 0 18px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .field{margin-bottom:14px}
 label{display:block;color:#aebdd2;font-size:11px;margin-bottom:7px}
 input,select,textarea{width:100%;background:#0b1527;color:var(--text);border:1px solid #30435f;border-radius:6px;padding:10px;outline:none;font:inherit;font-size:12px}
@@ -41,7 +40,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue)}
 textarea{min-height:85px;resize:vertical;line-height:1.5}
 button{background:#1a2a43;color:#dce8f8;border:1px solid #30435f;border-radius:6px;padding:10px 13px;cursor:pointer;font-size:12px}
 button:hover{border-color:var(--blue)}
-button:disabled{opacity:.5;cursor:not-allowed}
+button:disabled{opacity:.6;cursor:not-allowed}
 .primary{background:#2368a4;border-color:#398bd2;color:white}
 .danger{color:var(--red)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -72,10 +71,12 @@ td{color:#d5deeb}
 .notice{background:#2b2416;border:1px solid #5b4926;color:#f0d99d;padding:12px;border-radius:7px;font-size:11px;line-height:1.6;margin:12px 0}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .toolbar input{flex:1;min-width:180px}
-.source-status{font-size:10px;color:var(--muted);margin-top:8px}
 .footer{border-top:1px solid var(--border);padding-top:17px;margin-top:30px;color:#637894;font-size:10px}
+.save-area{margin:12px 0 18px;padding:12px;background:#0e192b;border:1px solid #2a3c56;border-radius:8px}
+.save-area button{width:100%}
+.save-note{font-size:10px;color:var(--muted);margin-top:7px}
 @media(max-width:900px){.stats{grid-template-columns:1fr 1fr}}
-@media(max-width:650px){.layout{display:block}aside{width:100%}main{padding:22px 14px}.grid2,.grid3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.layout{display:block}aside{width:100%}main{padding:22px 14px}.grid2{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -117,7 +118,6 @@ td{color:#d5deeb}
  <button class="tab" data-tab="intel">Threat Intelligence</button>
 </div>
 
-<!-- IOC INVESTIGATION -->
 <section class="view active" id="ioc">
  <div class="panel">
   <h2>Единый поиск IOC</h2>
@@ -171,7 +171,6 @@ td{color:#d5deeb}
  </div>
 </section>
 
-<!-- LOCAL DATABASE -->
 <section class="view" id="database">
  <div class="panel">
   <h2>Добавить IOC в локальную базу</h2>
@@ -222,7 +221,7 @@ td{color:#d5deeb}
    <button id="importCsv">Импорт CSV</button>
    <input type="file" id="importFile" accept=".json,.csv,text/csv,application/json" hidden>
   </div>
-  <div class="hint">CSV поддерживает заголовки: value, type, source, category, confidence, comment. Также распознаются русские названия столбцов «значение», «тип», «источник», «категория», «комментарий».</div>
+  <div class="hint">CSV поддерживает заголовки: value, type, source, category, confidence, comment. Также распознаются русские названия столбцов.</div>
  </div>
 
  <div class="panel">
@@ -242,7 +241,6 @@ td{color:#d5deeb}
  </div>
 </section>
 
-<!-- HUNTING QUERIES -->
 <section class="view" id="queries">
  <div class="panel">
   <h2>Библиотека Hunting Queries</h2>
@@ -259,7 +257,6 @@ td{color:#d5deeb}
  </div>
 </section>
 
-<!-- MITRE -->
 <section class="view" id="mitre">
  <div class="panel">
   <h2>MITRE ATT&CK Explorer</h2>
@@ -277,7 +274,6 @@ td{color:#d5deeb}
  </div>
 </section>
 
-<!-- THREAT INTEL -->
 <section class="view" id="intel">
  <div class="panel">
   <h2>Открытые источники Threat Intelligence</h2>
@@ -287,14 +283,13 @@ td{color:#d5deeb}
  </div>
 </section>
 
-<div class="footer">SOC Toolkit · Threat Hunting v1.2 · Local IOC Database + Public API</div>
+<div class="footer">SOC Toolkit · Threat Hunting v1.3 · Local IOC Database + Public API</div>
 </main>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
 const DB_KEY='socToolkitIocDatabase_v2';
-const DEMO_KEY='socToolkitDemoLoaded_v2';
 const CONFIG={timeout:12000,workerUrl:''};
 
 const demoIocs=[
@@ -370,9 +365,7 @@ function saveDB(data){
  renderDB();
  updateStats();
 }
-function normalizeIOC(value){
- return String(value||'').trim().toLowerCase();
-}
+function normalizeIOC(value){return String(value||'').trim().toLowerCase()}
 function makeID(){
  return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
 }
@@ -476,7 +469,7 @@ async function fetchJSON(url){
  }finally{clearTimeout(timer)}
 }
 
-/* CIRCL hashlookup adapter */
+/* CIRCL hashlookup */
 async function lookupHash(obj){
  const url='https://hashlookup.circl.lu/lookup/'+obj.type.toLowerCase()+'/'+encodeURIComponent(obj.value);
  try{
@@ -500,7 +493,7 @@ async function lookupHash(obj){
  }
 }
 
-/* Cloudflare DNS adapter */
+/* Cloudflare DNS */
 async function lookupDNS(obj){
  const isIP=obj.type==='IP';
  const requests=isIP?
@@ -532,7 +525,7 @@ async function lookupDNS(obj){
  }
 }
 
-/* Future Worker adapter */
+/* Worker adapter for future deployment */
 async function lookupViaWorker(obj){
  if(!CONFIG.workerUrl)return null;
  try{
@@ -552,8 +545,8 @@ function localSearch(obj){
  );
 }
 function renderLocalResult(matches){
+ const box=document.createElement('div');
  if(matches.length){
-  const box=document.createElement('div');
   box.appendChild(makeResult('Локальная база','MATCH','Найдено совпадений: '+matches.length));
   matches.forEach(x=>{
    const item=document.createElement('div');
@@ -569,22 +562,80 @@ function renderLocalResult(matches){
     <div class="muted">${escapeHtml(x.comment||'')}</div>`;
    box.appendChild(item);
   });
-  return box;
+ }else{
+  box.appendChild(makeResult('Локальная база','NO MATCH','Совпадений в собственной базе не найдено.'));
  }
- const box=document.createElement('div');
- box.appendChild(makeResult('Локальная база','NO MATCH','Совпадений в собственной базе не найдено.'));
  return box;
+}
+
+/* Кнопка сохранения IOC прямо в результатах */
+function createSaveButton(obj){
+ const area=document.createElement('div');
+ area.className='save-area';
+
+ const button=document.createElement('button');
+ button.className='primary';
+ button.textContent='+ Сохранить в локальную базу';
+
+ const note=document.createElement('div');
+ note.className='save-note';
+ note.textContent='Сохранение доступно независимо от результатов внешних API.';
+
+ const existing=getDB().find(x=>
+  x.type===obj.type&&normalizeIOC(x.value)===normalizeIOC(obj.value)
+ );
+
+ if(existing){
+  button.textContent='✓ Уже есть в локальной базе';
+  button.disabled=true;
+  note.textContent='Этот индикатор уже сохранён. Источник: '+(existing.source||'Unknown');
+ }
+
+ button.onclick=()=>{
+  const result=addToDB({
+   value:obj.value,
+   type:obj.type,
+   source:'IOC Investigation',
+   category:'Investigated',
+   confidence:'Unknown',
+   comment:'Добавлен из результатов исследования IOC.'
+  });
+
+  if(result.ok){
+   button.textContent='✓ Сохранено в локальной базе';
+   button.disabled=true;
+   note.textContent='IOC успешно сохранён. Теперь он доступен при локальном поиске.';
+  }else{
+   button.textContent='✓ Уже есть в локальной базе';
+   button.disabled=true;
+   note.textContent=result.message;
+  }
+ };
+
+ area.appendChild(button);
+ area.appendChild(note);
+ return area;
 }
 
 async function searchIOC(){
  const raw=$('iocSearch').value.trim();
- const obj=detectIOC(raw,$('iocType').value);
- const mode=$('lookupMode').value;
  const output=$('iocResults');
+ const mode=$('lookupMode').value;
+
  output.innerHTML='';
+
+ if(!raw){
+  output.innerHTML='<div class="empty">Введите IOC.</div>';
+  return;
+ }
+
+ const obj=detectIOC(raw,$('iocType').value);
  const error=validateIOC(obj);
- if(error){output.appendChild(makeResult('Проверка ввода','INVALID',error,'','bad'));return;}
- if(!raw){output.innerHTML='<div class="empty">Введите IOC.</div>';return;}
+
+ if(error){
+  output.appendChild(makeResult('Проверка ввода','INVALID',error,'','bad'));
+  return;
+ }
 
  const header=document.createElement('div');
  header.className='result';
@@ -592,23 +643,35 @@ async function searchIOC(){
  <div class="meta"><span class="pill">${escapeHtml(obj.type)}</span></div>`;
  output.appendChild(header);
 
+ // Кнопка отображается всегда, в том числе при NO MATCH и ошибке API.
+ output.appendChild(createSaveButton(obj));
+
  if(mode!=='external'){
-  const matches=localSearch(obj);
-  output.appendChild(renderLocalResult(matches));
+  output.appendChild(renderLocalResult(localSearch(obj)));
  }
+
  if(mode==='local'){
   $('externalResults').innerHTML='<div class="empty">Внешние источники не запрашивались.</div>';
   return;
  }
 
  renderSourceLinks(obj);
+
  if(!$('consent').checked){
-  output.appendChild(makeResult('Внешняя проверка','NOT STARTED','Для отправки IOC во внешние API подтвердите согласие в форме поиска. Локальные результаты доступны без подтверждения.','', 'bad'));
+  output.appendChild(makeResult(
+   'Внешняя проверка','NOT STARTED',
+   'Для отправки IOC во внешние API подтвердите согласие в форме поиска. Локальные результаты доступны без подтверждения.',
+   '','bad'
+  ));
   return;
  }
 
  if(obj.type==='IP'&&isPrivateIPv4(obj.value)){
-  output.appendChild(makeResult('Внешние API','SKIPPED','Адрес относится к частному или специальному IPv4-диапазону. Не отправляем его во внешние сервисы.','', 'bad'));
+  output.appendChild(makeResult(
+   'Внешние API','SKIPPED',
+   'Адрес относится к частному или специальному IPv4-диапазону. Не отправляем его во внешние сервисы.',
+   '','bad'
+  ));
   return;
  }
 
@@ -617,7 +680,10 @@ async function searchIOC(){
  if(['IP','Domain'].includes(obj.type))jobs.push(lookupDNS(obj));
 
  if(!jobs.length){
-  output.appendChild(makeResult('Публичные API','NO DIRECT API','Для этого типа IOC прямой публичный API в текущей версии не подключён. Используйте внешние поисковые ссылки.'));
+  output.appendChild(makeResult(
+   'Публичные API','NO DIRECT API',
+   'Для этого типа IOC прямой публичный API в текущей версии не подключён. Используйте внешние поисковые ссылки.'
+  ));
   return;
  }
 
@@ -630,22 +696,7 @@ async function searchIOC(){
  loading.remove();
 
  results.forEach(r=>{
-  const card=makeResult(r.provider,r.status,r.summary,r.details||'',r.kind);
-  if(r.data){
-   const save=document.createElement('button');
-   save.textContent='Добавить IOC в локальную базу';
-   save.style.marginTop='10px';
-   save.onclick=()=>{
-    const result=addToDB({
-     value:obj.value,type:obj.type,source:r.provider,
-     category:'Enriched',confidence:'Unknown',
-     comment:'Сохранено после внешней проверки. Статус источника: '+r.status+'.'
-    });
-    alert(result.ok?'IOC добавлен в локальную базу.':result.message);
-   };
-   card.appendChild(save);
-  }
-  output.appendChild(card);
+  output.appendChild(makeResult(r.provider,r.status,r.summary,r.details||'',r.kind));
  });
 
  const foot=document.createElement('div');
@@ -653,10 +704,13 @@ async function searchIOC(){
  foot.textContent='Результаты разных источников не объединяются в единый вердикт. Проверяйте контекст, дату и достоверность каждого источника.';
  output.appendChild(foot);
 }
+
 $('searchIoc').onclick=searchIOC;
 $('iocSearch').addEventListener('keydown',e=>{if(e.key==='Enter')searchIOC()});
 $('clearIoc').onclick=()=>{
- $('iocSearch').value='';$('iocType').value='auto';$('consent').checked=false;
+ $('iocSearch').value='';
+ $('iocType').value='auto';
+ $('consent').checked=false;
  $('iocResults').innerHTML='<div class="empty">Введите IOC и запустите исследование.</div>';
  $('externalResults').innerHTML='<div class="empty">Ссылки появятся после определения типа IOC.</div>';
 };
@@ -684,13 +738,17 @@ function renderDB(){
   <td>${escapeHtml(x.source||'—')}</td>
   <td>${escapeHtml(x.confidence||'Unknown')}</td>
   <td>${escapeHtml(x.comment||'—')}</td>
-  <td><button class="danger" onclick="deleteIOC('${escapeHtml(x.id)}')">Удалить</button></td>
+  <td><button class="danger" data-delete="${escapeHtml(x.id)}">Удалить</button></td>
  </tr>`).join('')}</tbody></table></div>`;
+
+ $('dbResults').querySelectorAll('[data-delete]').forEach(button=>{
+  button.onclick=()=>deleteIOC(button.dataset.delete);
+ });
 }
-window.deleteIOC=id=>{
+function deleteIOC(id){
  if(!confirm('Удалить IOC из локальной базы?'))return;
  saveDB(getDB().filter(x=>x.id!==id));
-};
+}
 $('dbSearch').oninput=renderDB;
 $('dbFilter').onchange=renderDB;
 
@@ -705,7 +763,9 @@ $('addDb').onclick=()=>{
  };
  const result=addToDB(item);
  if(!result.ok){alert(result.message);return;}
- $('dbValue').value='';$('dbCategory').value='';$('dbComment').value='';
+ $('dbValue').value='';
+ $('dbCategory').value='';
+ $('dbComment').value='';
  alert('IOC добавлен в локальную базу.');
 };
 
@@ -734,8 +794,6 @@ function importItems(items){
  saveDB(db);
  alert('Импорт завершён.\nДобавлено: '+added+'\nДубликаты: '+duplicates+'\nПропущено: '+invalid);
 }
-
-/* CSV parser with quoted fields */
 function parseCSV(text){
  const rows=[];
  let row=[],cell='',quoted=false;
@@ -772,7 +830,6 @@ function parseCSV(text){
   return item;
  });
 }
-
 $('exportJson').onclick=()=>{
  const blob=new Blob([JSON.stringify(getDB(),null,2)],{type:'application/json'});
  downloadBlob(blob,'soc-toolkit-ioc-database.json');
@@ -785,7 +842,8 @@ $('exportCsv').onclick=()=>{
 };
 function downloadBlob(blob,name){
  const url=URL.createObjectURL(blob);
- const a=document.createElement('a');a.href=url;a.download=name;a.click();
+ const a=document.createElement('a');
+ a.href=url;a.download=name;a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 $('importJson').onclick=()=>{
@@ -820,7 +878,7 @@ $('clearDb').onclick=()=>{
  saveDB([]);
 };
 
-/* Queries */
+/* Hunting queries */
 function renderQueries(){
  const q=$('querySearch').value.toLowerCase();
  const platform=$('queryPlatform').value;
@@ -834,17 +892,21 @@ function renderQueries(){
   <div class="meta"><span class="pill">${escapeHtml(x.platform)}</span><span class="pill">${escapeHtml(x.category)}</span></div>
   <p>${escapeHtml(x.description)}</p><pre>${escapeHtml(x.query)}</pre>
   <div class="hint">${escapeHtml(x.note)}</div>
-  <button onclick="copyQuery(${queries.indexOf(x)})">Копировать запрос</button>
+  <button data-copy-query="${queries.indexOf(x)}">Копировать запрос</button>
  </div>`).join(''):'<div class="empty">Запросы не найдены.</div>';
+
+ $('queryResults').querySelectorAll('[data-copy-query]').forEach(b=>{
+  b.onclick=()=>copyQuery(Number(b.dataset.copyQuery));
+ });
 }
-window.copyQuery=async i=>{
+async function copyQuery(i){
  try{await navigator.clipboard.writeText(queries[i].query);alert('Запрос скопирован.');}
  catch{alert('Не удалось скопировать запрос.');}
-};
+}
 $('querySearch').oninput=renderQueries;
 $('queryPlatform').onchange=renderQueries;
 
-/* MITRE */
+/* MITRE ATT&CK */
 function renderMitre(){
  const q=$('mitreSearch').value.toLowerCase();
  const tactic=$('mitreTactic').value;
@@ -863,7 +925,7 @@ function renderMitre(){
 $('mitreSearch').oninput=renderMitre;
 $('mitreTactic').onchange=renderMitre;
 
-/* Threat Intel sources */
+/* Threat Intelligence */
 function renderIntel(){
  $('intelResults').innerHTML=intelSources.map(x=>`
  <div class="item">
@@ -874,10 +936,9 @@ function renderIntel(){
  </div>`).join('');
 }
 
-/* Init */
+/* Init: demo data is added only on first visit */
 if(!localStorage.getItem(DB_KEY)){
  localStorage.setItem(DB_KEY,JSON.stringify(demoIocs.map(x=>({...x,id:makeID(),addedAt:new Date().toISOString()}))));
- localStorage.setItem(DEMO_KEY,'1');
 }
 function updateStats(){
  $('iocCount').textContent=getDB().length;
